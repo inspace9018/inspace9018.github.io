@@ -22,7 +22,8 @@ window.MapAtlas = (() => {
     english = () => !!window.I18N?.foreign,
     lang = () => window.I18N?.lang || 'ko';
   // Search: English ignores case; Korean matches as typed.
-  const has = (s, q) => (english() ? s.toLowerCase().includes(q.toLowerCase()) : s.includes(q));
+  const simplify = s => s.toLowerCase().replace(/\s+/g,'');
+  const has = (s,q) => simplify(s).includes(simplify(q));
   const TEAM = { 0: '히든 킹(아래쪽 기지)', 1: '아치마더(위쪽 기지)' },
     TEAM_EN = { 0: 'Hidden King (bottom base)', 1: 'Archmother (top base)' };
   const TEAM_COLOR = { 0: '#f0a03c', 1: '#5b9cf0' };
@@ -157,6 +158,20 @@ window.MapAtlas = (() => {
   const colorOf = (k, p) => (p.team != null && k.team ? TEAM_COLOR[p.team] : p.lane && !k.team && k.group === '구조물' ? LANE_COLOR[p.lane] : k.color);
 
   // What the viewer chose: shown kinds (kept in this browser), floor, zoom and pan, the picked marker.
+  const text4 = (ko, en, zh, ru) => ({ko,en,zh,ru})[window.I18N?.lang || 'ko'] || en;
+  // A view is just a set of layers. Custom checkboxes and shared links still use the same state.
+  const presets = () => [
+    ['lane', text4('기본','Lanes','兵线','Линии'), 'guardian walker patron camp-small zipline'],
+    ['camp', text4('정글','Camps','野区','Лес'), 'camp-small camp-medium camp-large vault zipline'],
+    ['crate', text4('상자','Crates','箱子','Ящики'), 'crate tough statue zipline'],
+    ['heal', text4('회복·상점','Heal & buy','回复和商店','Лечение'), 'snack shop secret-shop zipline'],
+    ['goal', text4('목표','Objectives','目标','Цели'), 'guardian walker base_guardian shrine patron mid_boss urn rift powerup zipline'],
+    ['move', text4('이동','Travel','移动','Пути'), 'teleporter jump-pad rope zipline']
+  ].map(([id, label, keys]) => ({id,label,keys:keys.split(' ')}));
+  function shortcuts() {
+    return `<div class="ma-picks" role="group" aria-label="${text4('지도에 표시할 항목','Map presets','地图预设','Слои карты')}">${presets().map(({id,label}) =>
+      `<button type="button" data-preset="${id}">${label}</button>`).join('')}</div>`;
+  }
   const KEY = 'lookout.atlas';
   const view = { z: 1, x: 0, y: 0, flip: false, floor: 'all', q: '', pick: null, shown: null };
   try {
@@ -164,7 +179,7 @@ window.MapAtlas = (() => {
     if (saved?.shown) view.shown = new Set(saved.shown);
     if (saved?.floor) view.floor = saved.floor;
   } catch {}
-  if (!view.shown) view.shown = new Set(KINDS.filter(k => k.on).map(k => k.id));
+  if (!view.shown) view.shown = new Set(presets()[0].keys);
   const save = () => {
     try {
       localStorage.setItem(KEY, JSON.stringify({ shown: [...view.shown], floor: view.floor }));
@@ -203,12 +218,12 @@ window.MapAtlas = (() => {
     return groups
       .map(
         g =>
-          `<section><h4>${groupOf(g)}</h4>${KINDS.filter(k => k.group === g)
+          `<details class="ma-group"><summary>${groupOf(g)}<small></small></summary>${KINDS.filter(k => k.group === g)
             .map(
               k =>
                 `<label class="ma-row" data-row="${k.id}"><input type="checkbox" data-kind="${k.id}" ${view.shown.has(k.id) ? 'checked' : ''}><span class="ma-ico" style="--c:${k.color}">${k.mark}</span><span>${nameOf(k)}</span><small>${k.line ? A().ziplines.length : (k.pts() || []).length}</small></label>`
             )
-            .join('')}</section>`
+            .join('')}</details>`
       )
       .join('');
   }
@@ -216,7 +231,11 @@ window.MapAtlas = (() => {
     root = document.createElement('div');
     root.className = 'ma';
     root.dataset.lang = lang();
-    root.innerHTML = `<aside class="ma-side"><div class="ma-search"><input type="search" id="ma-q" placeholder="${L('찾기: 상점, 종탑, 상자…', 'Find: shop, bell tower, crate…')}" autocomplete="off"></div><div class="ma-all"><button data-ma="all">${L('전체 보기', 'Show all')}</button><button data-ma="none">${L('전체 숨기기', 'Hide all')}</button></div><div class="ma-floor" role="group" aria-label="${L('층', 'Floor')}"><button data-floor="all">${L('전체', 'All')}</button><button data-floor="street">${L('지상', 'Street')}</button><button data-floor="under">${L('지하', 'Underground')}</button></div><div class="ma-list">${list()}</div><p class="ma-src">${L(`위치: deadlock-api 맵 데이터(${esc(A().checked || '')}) · 지도 그림·아이콘: 게임 파일 · 수치: deadlock.wiki · 점선 테두리 = 지하`, `Places: deadlock-api map data (${esc(A().checked || '')}) · map picture and icons: game files · numbers: deadlock.wiki · dashed outline = underground`)}</p></aside><div class="ma-view" tabindex="0" aria-label="${L('지도. 휠로 확대, 끌어서 이동', 'Map. Scroll to zoom, drag to move')}"><div class="ma-stage"><img class="ma-base street" src="assets/atlas/street.webp" alt="" draggable="false"><img class="ma-base tun" src="assets/atlas/tunnels.webp" alt="" draggable="false"><img class="ma-base rat" src="assets/atlas/rat-tunnels.webp" alt="" draggable="false">${lines()}<span class="ma-label top">${L('아치마더 기지', 'Archmother base')}</span><span class="ma-label bottom">${L('히든 킹 기지', 'Hidden King base')}</span>${markers()}</div><div class="ma-tools"><button data-ma="in" title="${L('확대', 'Zoom in')}" aria-label="${L('확대', 'Zoom in')}">+</button><button data-ma="out" title="${L('축소', 'Zoom out')}" aria-label="${L('축소', 'Zoom out')}">−</button><button data-ma="fit" title="${L('전체 맞춤', 'Fit to view')}" aria-label="${L('전체 맞춤', 'Fit to view')}">⤢</button><button data-ma="flip" title="${L('위쪽 기지 시점으로 뒤집기', 'Flip to the top base view')}" aria-label="${L('지도 뒤집기', 'Flip map')}">⇅</button><button data-ma="full" title="${L('전체 화면', 'Full screen')}" aria-label="${L('전체 화면', 'Full screen')}">⛶</button></div><div class="ma-legend"><span><i style="background:${LANE_COLOR.yellow}"></i>${L('노란색 전선', 'Yellow lane')}</span><span><i style="background:${LANE_COLOR.blue}"></i>${L('파란색 전선', 'Blue lane')}</span><span><i style="background:${LANE_COLOR.green}"></i>${L('초록색 전선', 'Green lane')}</span><span><i style="background:${TEAM_COLOR[0]}"></i>${L('히든 킹', 'Hidden King')}</span><span><i style="background:${TEAM_COLOR[1]}"></i>${L('아치마더', 'Archmother')}</span></div><div class="ma-tip" hidden></div><div class="ma-card" hidden></div></div>`;
+    root.innerHTML = `<aside class="ma-side">${shortcuts()}<p class="ma-hint" hidden></p><div class="ma-search"><input type="search" id="ma-q" aria-label="${text4('지도 검색','Search map','搜索地图','Поиск по карте')}" placeholder="${L('찾기: 상점, 종탑, 상자…', 'Find: shop, bell tower, crate…')}" autocomplete="off"></div><div class="ma-all"><button data-ma="all">${L('전체 보기', 'Show all')}</button><button data-ma="none">${L('전체 숨기기', 'Hide all')}</button></div><div class="ma-floor" role="group" aria-label="${L('층', 'Floor')}"><button data-floor="all">${L('전체', 'All')}</button><button data-floor="street">${L('지상', 'Street')}</button><button data-floor="under">${L('지하', 'Underground')}</button></div><div class="ma-list"><p class="ma-empty" role="status" hidden></p>${list()}</div><details class="ma-src"><summary>${text4("지도 출처","Map sources","地图来源","Источники")}</summary>${L(`위치: deadlock-api 맵 데이터(${esc(A().checked || '')}) · 지도 그림·아이콘: 게임 파일 · 수치: deadlock.wiki · 점선 테두리 = 지하`, `Places: deadlock-api map data (${esc(A().checked || '')}) · map picture and icons: game files · numbers: deadlock.wiki · dashed outline = underground`)}</details></aside><div class="ma-view" tabindex="0" aria-label="${L('지도. 휠로 확대, 끌어서 이동', 'Map. Scroll to zoom, drag to move')}"><div class="ma-stage"><img class="ma-base street" src="assets/atlas/street.webp" alt="" draggable="false"><img class="ma-base tun" src="assets/atlas/tunnels.webp" alt="" draggable="false"><img class="ma-base rat" src="assets/atlas/rat-tunnels.webp" alt="" draggable="false">${lines()}<span class="ma-label top">${L('아치마더 기지', 'Archmother base')}</span><span class="ma-label bottom">${L('히든 킹 기지', 'Hidden King base')}</span>${markers()}</div><div class="ma-tools"><button data-ma="in" title="${L('확대', 'Zoom in')}" aria-label="${L('확대', 'Zoom in')}">+</button><button data-ma="out" title="${L('축소', 'Zoom out')}" aria-label="${L('축소', 'Zoom out')}">−</button><button data-ma="fit" title="${L('전체 맞춤', 'Fit to view')}" aria-label="${L('전체 맞춤', 'Fit to view')}">⤢</button><button data-ma="flip" title="${L('위쪽 기지 시점으로 뒤집기', 'Flip to the top base view')}" aria-label="${L('지도 뒤집기', 'Flip map')}">⇅</button><button data-ma="full" title="${L('전체 화면', 'Full screen')}" aria-label="${L('전체 화면', 'Full screen')}">⛶</button></div><div class="ma-legend"><span><i style="background:${LANE_COLOR.yellow}"></i>${L('노란색 전선', 'Yellow lane')}</span><span><i style="background:${LANE_COLOR.blue}"></i>${L('파란색 전선', 'Blue lane')}</span><span><i style="background:${LANE_COLOR.green}"></i>${L('초록색 전선', 'Green lane')}</span><span><i style="background:${TEAM_COLOR[0]}"></i>${L('히든 킹', 'Hidden King')}</span><span><i style="background:${TEAM_COLOR[1]}"></i>${L('아치마더', 'Archmother')}</span></div><div class="ma-tip" hidden></div><div class="ma-card" hidden></div></div>`;
+    pickups = $$('.ma-m:is(.k-crate,.k-tough,.k-statue)').map(el => ({
+      el, key:el.dataset.k, x:parseFloat(el.style.left)/100, y:parseFloat(el.style.top)/100,
+      under:el.classList.contains('u')
+    }));
     $('#ma-q').value = view.q;
     wire();
     apply();
@@ -224,7 +243,9 @@ window.MapAtlas = (() => {
 
   // --- what is shown ---
   function apply() {
-    const q = view.q.trim();
+    gridKey = null;
+    const term = view.q.trim();
+    const q = ({__proto__:null,'박스':'상자','힐':'치유 간식','회복':'치유 간식','보스':'중앙 보스','타워':'가디언','순간이동':'텔레포터'})[term] || term;
     for (const k of KINDS) {
       const on = view.shown.has(k.id);
       root.classList.toggle('hide-' + k.id, !on);
@@ -247,6 +268,34 @@ window.MapAtlas = (() => {
       }
       if (!k.line) row.querySelector('small').textContent = hits;
     }
+    const matches = presets().find(p => p.keys.length === view.shown.size && p.keys.every(id => view.shown.has(id)));
+    const hint = $('.ma-hint');
+    const mode = q ? '' : matches?.id;
+    hint.hidden = !['camp','crate'].includes(mode);
+    if (!hint.hidden && mode !== hint.dataset.mode) {
+      hint.dataset.mode = mode;
+      const clocks = {weak:text4('소형','Small','小','Мал.'),medium:text4('중형','Medium','中','Сред.'),strong:text4('대형','Large','大','Бол.')};
+      hint.textContent = mode === 'camp'
+        ? Object.entries(clocks).map(([key,label])=>label+' '+mmss(rule(key).first)).join(' · ')
+        : text4('숫자는 위치 수예요. 누르면 확대돼요.','Numbers count spots. Select one to zoom.','点按数字放大附近的位置。','Нажмите на число, чтобы увидеть места рядом.');
+    }
+    for (const b of $$('[data-preset]')) b.setAttribute('aria-pressed', String(!q && b.dataset.preset === matches?.id));
+    for (const group of $$('.ma-group')) {
+      const rows = [...group.querySelectorAll('.ma-row')].filter(el => !el.hidden);
+      group.hidden = !rows.length;
+      const selected = rows.filter(el => el.querySelector('input').checked);
+      group.querySelector('summary small').textContent = q ? rows.length : selected.length || '';
+      if (q) {
+        if (!group.hasAttribute('data-prior')) group.dataset.prior = String(group.open);
+        group.open = !group.hidden;
+      } else if (group.hasAttribute('data-prior')) {
+        group.open = group.dataset.prior === 'true';
+        delete group.dataset.prior;
+      }
+    }
+    const empty = $('.ma-empty');
+    empty.hidden = !q || !!$('.ma-group:not([hidden])');
+    empty.textContent = empty.hidden ? '' : text4('다른 이름으로 검색해 보세요.', 'Try another name.', '请换个名称搜索。', 'Попробуйте другое название.');
     // Searching shows the kinds that match even if they were hidden.
     root.classList.toggle('searching', !!q);
     root.dataset.floor = view.floor;
@@ -271,10 +320,64 @@ window.MapAtlas = (() => {
     view.x = (w - s) / 2;
     view.y = (h - s) / 2;
   }
+  // Fixed map cells keep counts stable while panning. Only rebuild on filter or scale changes.
+  let pickups = [], gridKey = null, lastSize = null;
+  function groupPickups(stage, size) {
+    const cells = view.mode === '3d' || view.z >= 5 ? 0 : Math.max(6,Math.floor(size * view.z / 56));
+    if (cells === gridKey) return;
+    gridKey = cells;
+    for (const c of $$('.ma-cluster')) c.remove();
+    const buckets = new Map();
+    for (const p of pickups) {
+      p.el.classList.remove('ma-grouped');
+      if (!cells || (view.q.trim() ? p.el.classList.contains('miss') : !view.shown.has(p.key))) continue;
+      if (view.floor !== 'all' && p.under !== (view.floor === 'under')) continue;
+      const k = Math.floor(p.x*cells) + ':' + Math.floor(p.y*cells);
+      if (!buckets.has(k)) buckets.set(k,[]);
+      buckets.get(k).push(p);
+    }
+    const fragment = document.createDocumentFragment();
+    for (const items of buckets.values()) {
+      if (items.length < 2) continue;
+      let x=0,y=0;
+      for (const p of items) {
+        x += p.x; y += p.y;
+        p.el.classList.add('ma-grouped');
+      }
+      const button = document.createElement('button');
+      button.type='button';
+      button.className='ma-cluster';
+      button.style.left=x*100/items.length+'%';
+      button.style.top=y*100/items.length+'%';
+      button.textContent=items.length;
+      const label=text4('상자·조각상 위치 확대','Zoom into crate and statue spots','放大箱子和雕像位置','Приблизить ящики и статуи')+' · '+items.length;
+      button.title=label;
+      button.setAttribute('aria-label',label);
+      fragment.append(button);
+    }
+    stage.append(fragment);
+  }
+  function expandCluster(el) {
+    const {w,h,s}=size();
+    const coord=key=>{
+      const v=parseFloat(el.style[key])/100;
+      return view.flip ? 1-v : v;
+    };
+    view.z=Math.min(10,view.z*2.5);
+    view.x=w/2-s*view.z*coord('left');
+    view.y=h/2-s*view.z*coord('top');
+    card(null);
+    tip(null);
+    clamp();
+    place();
+    $('.ma-view').focus({preventScroll:true});
+  }
   function place() {
     const st = $('.ma-stage'),
-      { s } = size();
+      viewport = size(), { s } = viewport;
     if (!s) return;
+    lastSize = viewport;
+    groupPickups(st,s);
     st.style.width = st.style.height = s + 'px';
     st.style.transform = `translate(${view.x}px,${view.y}px) scale(${view.z})${view.flip ? ' rotate(180deg)' : ''}`;
     st.style.setProperty('--inv', 1 / view.z);
@@ -383,8 +486,10 @@ window.MapAtlas = (() => {
       }
       v.classList.remove('grab');
       if (drag && moved < 4) {
-        const m = document.elementFromPoint(e.clientX, e.clientY)?.closest('.ma-m');
-        if (m) card(m);
+        const hit = document.elementFromPoint(e.clientX, e.clientY);
+        const m = hit?.closest('.ma-m'), cluster = hit?.closest('.ma-cluster');
+        if (cluster && e.type === 'pointerup') expandCluster(cluster);
+        else if (m) card(m);
         else if (!e.target.closest('.ma-card')) card(null);
       }
       drag = null;
@@ -406,13 +511,34 @@ window.MapAtlas = (() => {
       place();
     });
     root.addEventListener('click', e => {
+      if (e.target.closest('.fr-web-tabs button:first-child,button[data-route-tab="info"]')) {
+        fit();
+        place();
+      }
       // Keyboard and assistive activation don't emit a pointerup.
+      const cluster = e.target.closest('.ma-cluster');
+      if (cluster && e.detail === 0) return expandCluster(cluster);
       const marker = e.target.closest('.ma-m');
       if (marker && e.detail === 0) return card(marker);
+      const preset = e.target.closest('button[data-preset]');
+      if (preset) {
+        view.shown = new Set(presets().find(p => p.id === preset.dataset.preset).keys);
+        view.q = $('#ma-q').value = '';
+        view.floor = 'all';
+        card(null);
+        save();
+        apply();
+        $('.ma-list').scrollTop = 0;
+        return;
+      }
       // button[data-floor]: the root itself carries data-floor for the CSS, and every click is inside it.
       const b = e.target.closest('[data-ma], button[data-floor]');
       if (!b) return;
       const a = b.dataset.ma;
+      if (a === 'all' || a === 'none') {
+        view.q = $('#ma-q').value = '';
+        card(null);
+      }
       if (b.dataset.floor) {
         view.floor = b.dataset.floor;
         card(null);
@@ -431,6 +557,8 @@ window.MapAtlas = (() => {
     root.addEventListener('change', e => {
       const id = e.target.dataset.kind;
       if (!id) return;
+      if (view.q) view.q = $('#ma-q').value = '';
+      if (!e.target.checked && view.pick?.[0] === id) card(null);
       e.target.checked ? view.shown.add(id) : view.shown.delete(id);
       save();
       apply();
@@ -438,14 +566,22 @@ window.MapAtlas = (() => {
     // Only classes change while typing, so the Korean input box is never redrawn mid-syllable.
     root.addEventListener('input', e => {
       if (e.target.id !== 'ma-q') return;
+      card(null);
       view.q = e.target.value;
+      $('.ma-list').scrollTop = 0;
       apply();
     });
     new ResizeObserver(() => {
       if (!root.isConnected) return;
+      const now = size();
+      if (!now.s) return;
       if (!root.dataset.fitted) {
         fit();
         root.dataset.fitted = 1;
+      } else if (lastSize?.s && view.mode !== '3d') {
+        const ratio = now.s / lastSize.s;
+        view.x = now.w/2 + (view.x-lastSize.w/2)*ratio;
+        view.y = now.h/2 + (view.y-lastSize.h/2)*ratio;
       }
       clamp();
       place();
@@ -454,7 +590,7 @@ window.MapAtlas = (() => {
   }
 
   function page() {
-    return `<div class="page-heading"><div><h1>${L('전체 지도', 'Full map')}</h1><p>${L('정글·상자·상점·구조물·이동 경로 위치 · 휠이나 두 손가락으로 확대, 끌어서 이동, 표시를 누르면 설명', 'Camps, crates, shops, structures and travel routes · scroll or pinch to zoom, drag to move, click a mark for details')}</p></div></div><div id="ma-slot" class="ma-slot"></div>`;
+    return `<div class="page-heading"><div><h1>${L('전체 지도', 'Full map')}</h1></div></div><div id="ma-slot" class="ma-slot"></div>`;
   }
   function mount() {
     const slot = document.getElementById('ma-slot');

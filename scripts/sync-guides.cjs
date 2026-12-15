@@ -34,6 +34,7 @@ for(const name of files){
   }
   write(key,data);
 }
+for (const file of ['strategy.css','route-guide.css']) write('guide/lib/'+file,input(file));
 const rules=JSON.parse(input('jungle-data.json')).rules;
 const jsRules=JSON.parse(input('jungle-data.js').split('window.JUNGLE_DATA=')[1].trim().replace(/;$/,'')).rules;
 assert.deepEqual(rules,jsRules,'Desktop and capture rules disagree');

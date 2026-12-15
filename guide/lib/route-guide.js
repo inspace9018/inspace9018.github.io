@@ -13,6 +13,7 @@
   // Display language (ui/i18n.js); Korean when it is not loaded. Tables keep the Korean beside the
   // English and are read at render time, so a language switch shows on the next render.
   const L = (ko, en) => (window.I18N ? window.I18N.L(ko, en) : ko);
+  const text4 = (ko, en, zh, ru) => ({ko,en,zh,ru})[window.I18N?.lang || 'ko'] || en;
   const table = (ko, en) => k => L(ko[k], en[k]);
   const TEAM = table({ 0: '아래쪽 기지 팀', 1: '위쪽 기지 팀' }, { 0: 'Bottom base team', 1: 'Top base team' });
   const BAND = table({ left: '왼쪽', mid: '가운데', right: '오른쪽' }, { left: 'Left', mid: 'Middle', right: 'Right' });
@@ -266,20 +267,17 @@
       r = routes.find(x => x.team === team && x.band === band && x.plan === planKey);
     const following = pick.team === null && pick.band === null && now.team !== null && now.band;
     const teams = [0, 1]
-      .map(t => `<button data-route-team="${t}" class="${t === team ? 'selected' : ''}">${TEAM(t)}</button>`)
+      .map(t => `<button data-route-team="${t}" aria-pressed="${t===team}" class="${t === team ? 'selected' : ''}">${TEAM(t)}</button>`)
       .join('');
     const lanes = ['left', 'mid', 'right']
       .map(b => {
         const x = routes.find(y => y.team === team && y.band === b && y.plan === planKey);
-        return `<button data-route-band="${b}" class="rg-lane lane-${x?.colour} ${b === band ? 'selected' : ''}">${BAND(b)} · ${esc(laneName(x))}</button>`;
+        return `<button data-route-band="${b}" aria-label="${esc(BAND(b)+' · '+laneName(x))}" aria-pressed="${b===band}" class="rg-lane lane-${x?.colour} ${b === band ? 'selected' : ''}">${BAND(b)}<span class="rg-colour"> · ${esc(laneName(x))}</span></button>`;
       })
       .join('');
     const head = heading(
       L('라인 동선', 'Lane routes'),
-      L(
-        '웨이브를 밀어 둔 뒤 도는 한 바퀴입니다. 소형 정글, 박스 · 영혼 슬롯, 기운의 파편 · 박스 · 영혼 슬롯 세 가지가 있습니다. 게임의 길찾기 데이터로 계산한 실제로 걷는 길입니다.',
-        "A loop to run after pushing the wave. Three kinds: small camps, crates · Sacrifice, and Power-up · crates · Sacrifice. The paths are real walking paths from the game's navigation data."
-      ),
+      '',
       following
         ? `<span class="badge">${L('경기에서 감지한 팀·전선', 'Team and lane from the match')}</span>`
         : pick.team !== null || pick.band !== null
@@ -290,8 +288,13 @@
     const p = plan(planKey),
       two = r.loops.length > 1,
       side = lp => (two && lp.side ? SIDE(lp.side) + ' · ' : ''),
+      labels = {
+        small: text4('소형 캠프','Small camps','小型野点','Малые лагеря'),
+        loot: text4('상자·슬롯','Crates & slots','箱子和老虎机','Ящики и автоматы'),
+        buff: text4('기운의 파편','Power-up','强化符','Усиление')
+      },
       plans = Object.keys(PLAN_KO)
-        .map(k => `<button data-route-plan="${k}" class="${k === planKey ? 'selected' : ''}">${plan(k).title}</button>`)
+        .map(k => `<button data-route-plan="${k}" aria-pressed="${k===planKey}" class="${k === planKey ? 'selected' : ''}">${labels[k]}</button>`)
         .join('');
     const small = planKey === 'small';
     const summary = lp => {
@@ -373,28 +376,36 @@
       .filter(Boolean)
       .map(t => `<li>${t}</li>`)
       .join('');
-    const tipsCard = `<section class="card rg-tips"><h3>${L('이렇게 쓰세요', 'How to use it')}</h3><ul class="list">${tips}</ul></section>`;
-    // The picture first, right under the pickers, so it shows without scrolling in a small window.
-    return `${head}<div class="guide-top rg-pick rg-plans">${plans}</div><div class="guide-top rg-pick">${teams}<span class="rg-gap"></span>${lanes}</div><figure class="card rg-figure"><div class="rg-views"><img src="${esc(r.image)}" alt="${L(
+    const tipsCard = `<details class="rg-extra rg-tips"><summary>${text4('언제 돌아올까요?','When should I return?','什么时候回线？','Когда вернуться?')}</summary><ul class="list">${tips}</ul></details>`;
+    const durations = r.loops.map(lp => esc(side(lp)) + L(`약 ${lp.loop}초`, `~${lp.loop} sec`));
+    const warning = text4('웨이브를 밀고 출발하세요. 가디언이 맞으면 바로 돌아오세요.', 'Push the wave first. Return if your Guardian takes damage.', '推线后再出发。守卫受击就立即回线。', 'Сначала пропушьте линию. Если Стража атакуют, сразу вернитесь.');
+    return `${head}<div class="rg-choose">
+      <div class="guide-top rg-pick">${teams}</div>
+      <div class="guide-top rg-pick">${lanes}</div>
+      <div class="guide-top rg-pick rg-plans">${plans}</div>
+    </div>
+    <div class="rg-brief" aria-live="polite"><b>${text4("왕복","Loop","往返","Круг")}　${durations.join('　')}</b><span>${esc(p.when)}</span></div>
+    <p class="rg-warning">${warning}</p><figure class="card rg-figure"><div class="rg-views"><img src="${esc(r.image)}" alt="${L(
       `${esc(TEAM(team) + ' ' + r.lane + ' ' + p.title)} 동선`,
       `${esc(TEAM(team) + ' · ' + laneName(r) + ' · ' + p.title)} route`
-    )}">${minimap(r)}</div><figcaption><span class="rg-key out">${L('가는 길 (A)', 'Way out (A)')}</span><span class="rg-key back">${L('오는 길 (B)', 'Way back (B)')}</span>${small ? '' : `<span class="rg-key num">${L('번호 · 들르는 순서', 'Numbers · stop order')}</span>`}<span class="rg-key ring">${L('흰 원 · 목표', 'White circle · target')}</span>${
+    )}">${minimap(r)}</div><div class="rg-directions"><span class="rg-key out">${L('가는 길 (A)','Way out (A)')}</span><span class="rg-key back">${L('오는 길 (B)','Way back (B)')}</span></div>
+    <details class="rg-help"><summary>${text4('지도 기호와 읽는 법','Map key and directions','图例和路线说明','Легенда и ориентиры')}</summary><div class="rg-symbols">${small ? '' : `<span class="rg-key num">${L('번호 · 들르는 순서', 'Numbers · stop order')}</span>`}<span class="rg-key ring">${L('흰 원 · 목표', 'White circle · target')}</span>${
       small
         ? ''
         : `<span class="rg-key crate">${L('주황 · 파란 테두리 상자 · 가는 길(A) · 오는 길(B)에 챙길 상자(금색은 황금 조각상)', 'Orange · blue outlined crates · crates for the way out (A) · way back (B) (gold: Golden Statue)')}</span><span class="rg-key slot">${L('보라색 모형 · 영혼 슬롯머신', "Purple model · Sinner's Sacrifice")}</span>`
-    }<span class="rg-key tier">${L('초록 원 · 정글 캠프(1 소형 · 2 중형 · 3 대형)', 'Green circle · jungle camp (1 small · 2 medium · 3 large)')}</span></figcaption><p class="rg-mm-key"><b>${L('미니맵', 'Minimap')}</b><span><i class="mk-camp">1</i><i class="mk-camp m">2</i><i class="mk-camp s">3</i>${L('정글 캠프 <small>소형 · 중형 · 대형</small>', 'Jungle camps <small>small · medium · large</small>')}</span><span><i class="mk-slot"></i>${L('영혼 슬롯머신', "Sinner's Sacrifice")}</span><span><img src="assets/objectives/guardian.png" alt="">${L('가디언·워커 <small>초록 테두리 우리 · 빨강 상대</small>', 'Guardian·Walker <small>green ring ours · red enemy</small>')}</span><span><i class="mk-crate"></i>${L('상자', 'Crate')}</span><span><i class="mk-tough"></i>${L('튼튼한 상자', 'Tough crate')}</span><span><i class="mk-statue"></i>${L('황금 조각상 자리 <small>50% 확률</small>', 'Golden Statue spot <small>50% chance</small>')}</span><span><i class="mk-buff"></i>${L('기운의 파편', 'Power-up')}</span></p><p class="note">${esc(
+    }<span class="rg-key tier">${L('초록 원 · 정글 캠프(1 소형 · 2 중형 · 3 대형)', 'Green circle · jungle camp (1 small · 2 medium · 3 large)')}</span></div><p class="rg-mm-key"><b>${L('미니맵', 'Minimap')}</b><span><i class="mk-camp">1</i><i class="mk-camp m">2</i><i class="mk-camp s">3</i>${L('정글 캠프 <small>소형 · 중형 · 대형</small>', 'Jungle camps <small>small · medium · large</small>')}</span><span><i class="mk-slot"></i>${L('영혼 슬롯머신', "Sinner's Sacrifice")}</span><span><img src="assets/objectives/guardian.png" alt="">${L('가디언·워커 <small>초록 테두리 우리 · 빨강 상대</small>', 'Guardian·Walker <small>green ring ours · red enemy</small>')}</span><span><i class="mk-crate"></i>${L('상자', 'Crate')}</span><span><i class="mk-tough"></i>${L('튼튼한 상자', 'Tough crate')}</span><span><i class="mk-statue"></i>${L('황금 조각상 자리 <small>50% 확률</small>', 'Golden Statue spot <small>50% chance</small>')}</span><span><i class="mk-buff"></i>${L('기운의 파편', 'Power-up')}</span></p><p class="note">${esc(
       p.text
     )}${
       two ? L(' 가운데 전선은 왼쪽과 오른쪽 동선을 함께 그렸습니다.', ' The middle lane shows the left and right loops together.') : ''
     }${L(
-      ' 우리 기지 쪽에서 비스듬히 본 그림입니다. 화살표는 웨이브 위치에서 번호 순서대로 목표까지(A), 목표에서 웨이브 위치까지(B) 어느 쪽으로 갈지 가리킵니다. 실제 걷는 길은 아래 순서대로 들르면 됩니다. 오른쪽 미니맵은 같은 동선을 위에서 본 것으로, 팀과 상관없이 아래쪽 기지가 아래인 방향이고 굵은 색 선이 내 전선입니다. 동선이 쓰는 높이까지만 건물을 남기고 위층은 잘라냈습니다. 동선 둘레만 잘라 크게 보여 주고, 동선에서 먼 곳은 흐리게 했습니다.',
-      " The picture is seen at an angle from your base's side. Arrows show which way to go from the wave to the target in numbered order (A), and from the target back to the wave (B). To walk it, visit the stops in the order below. The minimap on the right shows the same loop from above, always with the bottom base at the bottom whatever your team; the thick coloured line is your lane. Buildings are kept only up to the height the route uses. Only the area around the loop is shown, enlarged, and places far from it are dimmed."
-    )}</p></figure>${r.loops
+      ' 번호를 따라 목표까지 간 뒤 파란 선을 따라 복귀하세요. 미니맵은 진영과 관계없이 아래쪽 기지가 아래에 있습니다.',
+      ' Follow the numbers to your target and the blue line back. The minimap always shows the bottom base at the bottom.'
+    )}</p></details></figure><details class="rg-extra"><summary>${text4('목표와 보상 보기','Targets and rewards','目标和奖励','Цели и награды')}</summary>${r.loops
       .map(summary)
-      .join('')}${
+      .join('')}</details>${
       two
         ? `<div class="rg-grid rg-two">${r.loops.map(route).join('')}</div>${tipsCard}`
-        : `<div class="rg-grid">${route(r.loops[0])}${tipsCard}</div>`
+        : `${route(r.loops[0])}${tipsCard}`
     }`;
   }
 

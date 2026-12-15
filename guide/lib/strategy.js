@@ -378,7 +378,7 @@ ${fig(carryFigure(), `Concept chart · hero roles and strategy ${yt('mGn4T4B4cdY
             'The gap comes from the jungle (+576) and structures · bosses, not kills. First Mid-Boss at 18 vs 27 min'
           ]
         ),
-        title: L('시스템 분석: 고수는 규칙을 어떻게 쓰나', 'System analysis: how top players use the rules'),
+        title: L('랭크별 경기 운영과 영혼 수급', 'System analysis: how top players use the rules'),
         short: L('랭크별 경기 데이터로 본 운영', 'Strategy seen through match data by rank'),
         body: L(`<p>데드락의 규칙은 시간에 따라 바뀝니다. 구조물 저항은 낮아지고, 부활 시간은 길어지고, 웨이브 주기는 짧아집니다. 고수일수록 이 변화에 맞춰 움직입니다. 아래는 최근 일반전에서 <b>최상위 랭크</b>(11단계, 랭크 경기의 약 2%)와 <b>하위 랭크</b>(1~3단계)를 비교한 결과입니다. 공개 데이터에는 대회 경기가 없어서, 프로 대부분이 섞여 있는 최상위 랭크로 대신 봤습니다.${src('https://api.deadlock-api.com/docs', 'deadlock-api', `deadlock-api.com · 일반전 경기 데이터 (${D().ranks.checked} 조회, 최상위 ${n(D().ranks.games.top)}판 · 하위 ${n(D().ranks.games.low)}판)`)}</p>
 ${rankTable()}
@@ -857,34 +857,41 @@ ${list
   )
   .join('')}`;
   }
-  // The whole guide is one page, namu-wiki style: 목차 and cross-links (#sg-<id>) scroll to a section,
-  // and every source is gathered in one 출처 list at the bottom. pick() is called by the page shells
-  // (desktop.js, the website) on click and returns the section to scroll to.
+  const text4 = (ko, en, zh, ru) => ({ko,en,zh,ru})[window.I18N?.lang || 'ko'] || en;
   const SECTION_ORDER = ['about', 'summary', 'basics', 'macro', 'lane', 'rules', 'jungle', 'objectives', 'items', 'timeline', 'diagnose', 'movement', 'community', 'youtube'];
+  // Keep every chapter and citation addressable, including without JavaScript.
   function guidePage(state) {
-    const list = sections(state),
-      notes = [];
-    const body = list
-      .map(
-        (s, i) =>
-          `<section class="card sg-sec" id="sg-${s.id}"><h2><em>${i + 1}.</em> ${esc(s.title)}</h2>${
-            s.key ? `<div class="sg-key"><b>${L('핵심', 'Key points')}</b><ul>${s.key.map(k => `<li>${k}</li>`).join('')}</ul></div>` : ''
-          }${footnotes(numbered(s.body, i + 1), s.id, notes)}</section>`
-      )
-      .join('');
-    const refs = notes.length
-      ? `<section class="card sg-sec sg-fns" id="sg-refs"><h2>${L('출처', 'Sources')}</h2><ol>${notes
-          .map((x, j) => `<li id="fn-${j + 1}"><span>[${j + 1}]</span> <a href="${x.href}" target="_blank">${x.fn}</a></li>`)
-          .join('')}</ol></section>`
-      : '';
-    return `<div class="page-heading"><div>${L(
-      `<h1>공략</h1><p>데드락 기본 공략과 영혼 올리는 법 · ${esc(D().updated)} 기준 · 패치에 따라 수치가 바뀔 수 있음 · 용어는 게임 한국어판 표기</p>`,
-      `<h1>Guide</h1><p>Deadlock basics and how to earn more Souls · as of ${esc(D().updated)} · numbers may change with patches · terms follow the game's English client</p>`
-    )}</div></div>
-<div class="sg-layout"><nav class="sg-toc" aria-label="${L('목차', 'Contents')}"><b>${L('목차', 'Contents')}</b><ol>${list
-      .map((x, i) => `<li data-sec="${x.id}" class="${i ? '' : 'on'}"><a href="#sg-${x.id}"><span>${esc(x.title)}</span><small>${esc(x.short)}</small></a></li>`)
-      .join('')}</ol></nav>
-<div class="sg-body">${body}${refs}</div></div>`;
+    const notes = [];
+    const body = sections(state).map((s,i) => {
+      const key = s.key ? `<div class="sg-key"><b>${L('핵심','Key points')}</b><ul>${s.key.map(k=>`<li>${k}</li>`).join('')}</ul></div>` : '';
+      return `<details class="card sg-sec" id="sg-${s.id}"><summary><h2><em>${i+1}.</em> ${esc(s.title)}</h2></summary>${key}${footnotes(numbered(s.body,i+1),s.id,notes)}<a class="sg-return" href="#sg-list">↑ ${L('목차','Contents')}</a></details>`;
+    }).join('');
+    const refs = `<details class="card sg-sec sg-fns" id="sg-refs"><summary><h2>${L('출처','Sources')}</h2></summary><ol>${notes.map((x,j) =>
+      `<li id="fn-${j+1}"><span>[${j+1}]</span> <a href="${x.href}" target="_blank">${x.fn}</a></li>`).join('')}</ol></details>`;
+    const link = (to,label) => `<a href="#sg-${to}">${label} →</a>`;
+    const route = text4('내 전선 동선 보기','See lane routes','查看分路路线','Маршруты линий');
+    const title = text4('언제 전선을 비워도 될까요?','When can I leave my lane?','什么时候可以离开兵线？','Когда можно уйти с линии?');
+    const tips = [
+      [text4('적 병사가 밀려오면','Enemy wave incoming','敌方兵线推进时','Враги давят'),
+       text4('전선에서 병사를 잡고 영혼 구슬을 먼저 챙기세요.','Clear the wave and secure your Soul orbs first.','先清兵，再收集灵魂球。','Убейте солдат и подберите сферы душ.'),
+       link('lane',text4('막타와 디나이','Last hits and denies','补刀与反补','Добивание'))],
+      [text4('웨이브를 밀었다면','Wave pushed out','推完兵线后','Линия пропушена'),
+       text4('가까운 캠프나 상자 한 곳만 들렀다 돌아오세요.','Visit one nearby camp or crate spot, then return.','去附近的一处野点或箱子，随后回线。','Зайдите в ближайший лагерь или к ящикам и возвращайтесь.'),
+       `<button data-page="routes">${route} →</button>`],
+      [text4('가디언이 맞기 시작하면','Guardian under attack','守卫受到攻击时','Страж под атакой'),
+       text4('남은 상자는 두고 바로 전선으로 돌아가세요.','Leave the remaining crates and go straight back.','放下剩余的箱子，马上回线。','Оставьте ящики и сразу вернитесь на линию.'),
+       link('timeline',text4('시간대별 운영','Match timeline','对局时间线','Этапы матча'))]
+    ];
+    return `<div class="page-heading"><div><h1>${L('공략','Guide')}</h1></div></div>
+<div class="sg-layout">
+  <section class="sg-start"><h2>${title}</h2><div class="sg-choices">${tips.map(([label,desc,action],i) =>
+     `<article><b><i>0${i+1}</i>${label}</b><p>${desc}</p>${action}</article>`).join('')}</div></section>
+  <div class="sg-directory" id="sg-list"><h2>${text4('주제별 공략','Browse guides','攻略目录','Все руководства')}</h2>
+    <input type="search" aria-label="${text4('공략 검색','Search guides','搜索攻略','Поиск по гайдам')}" placeholder="${text4('막타, 정글, 아이템 검색','Search for camps, items…','搜索野区、物品…','Поиск по гайдам…')}" data-guide-search></div>
+  <div class="sg-body">${body}${refs}</div>
+  <p class="sg-no-hit" role="status" hidden>${text4('검색 결과가 없어요. 더 짧은 단어로 찾아보세요.','No matches. Try a shorter term.','没有结果，请缩短关键词。','Ничего не найдено. Попробуйте другое слово.')}</p>
+  <footer class="sg-dates">${text4('기본 공략','Guide','基础攻略','Руководство')} · ${esc(D().updated)} <span data-patch-date></span></footer>
+</div>`;
   }
   // Sub-headings get namu-wiki numbers (3.1, 3.2 ...).
   function numbered(body, no) {
@@ -910,33 +917,39 @@ ${list
       return (open && !close ? open : '') + marks + (close && !open ? close : '');
     });
   }
-  // A click on a 목차 entry, a cross-link or a footnote mark: returns the element to scroll to.
+  const searchable = new WeakMap();
+  const normalize = s => s.toLocaleLowerCase().replace(/\s+/g,'');
+  function filter(input) {
+    const box = input.closest('.sg-layout');
+    const q = normalize(input.value);
+    let count = 0;
+    for (const item of box.querySelectorAll('.sg-sec')) {
+      if (q && !searchable.has(item)) searchable.set(item,normalize(item.textContent));
+      item.hidden = !!q && !searchable.get(item).includes(q);
+      if (!item.hidden) count++;
+    }
+    box.querySelector('.sg-no-hit').hidden = count !== 0;
+  }
+  document.addEventListener('input',e => {
+    if (e.target.matches('[data-guide-search]')) filter(e.target);
+  });
+  function reveal(id) {
+    const dest = document.getElementById(id);
+    if (!dest?.closest('.sg-layout')) return dest;
+    const input = dest.closest('.sg-layout').querySelector('[data-guide-search]');
+    if (dest.closest('[hidden]') && input?.value) {
+      input.value = '';
+      filter(input);
+    }
+    for (let p=dest; p; p=p.parentElement) {
+      if (p.tagName === 'DETAILS') p.open = true;
+    }
+    return dest;
+  }
   function pick(target) {
-    const el = target?.closest?.('a[href^="#sg-"], .sg-layout a[href^="#fn-"]');
-    return el ? document.getElementById(el.getAttribute('href').slice(1)) : null;
+    const el = target?.closest?.('.sg-layout a[href^="#"]');
+    return el ? reveal(el.getAttribute('href').slice(1)) : null;
   }
-  // 목차 follows the scroll: the last section whose top has passed the header is marked.
-  let spyFrame = 0;
-  function spy() {
-    spyFrame = 0;
-    const secs = document.querySelectorAll('.sg-body > .sg-sec[id^="sg-"]:not(#sg-refs)');
-    if (!secs.length) return;
-    // A section counts once its top is within its scroll margin (under the sticky header and 목차).
-    const line = parseFloat(getComputedStyle(secs[0]).scrollMarginTop) + 24;
-    let cur = secs[0];
-    for (const s of secs) if (s.getBoundingClientRect().top < line) cur = s;
-    const id = cur.id.slice(3),
-      on = document.querySelector('.sg-toc li.on');
-    if (on?.dataset.sec === id) return;
-    on?.classList.remove('on');
-    const li = document.querySelector(`.sg-toc li[data-sec="${id}"]`);
-    if (!li) return;
-    li.classList.add('on');
-    // On phones the 목차 is a sideways row: keep the marked chip in view.
-    const toc = li.closest('.sg-toc');
-    if (toc.scrollWidth > toc.clientWidth + 4) toc.scrollLeft = li.offsetLeft - (toc.clientWidth - li.offsetWidth) / 2;
-  }
-  document.addEventListener('scroll', () => (spyFrame ||= requestAnimationFrame(spy)), { capture: true, passive: true });
 
   // --- 빌드 스타일 (in the 영웅 page): per hero, the styles its games actually took (tools/build-archetypes.cjs). ---
   function buildStyles(id) {
@@ -1005,5 +1018,5 @@ ${L(
 )}</section>`;
   }
 
-  window.StrategyUI = { guidePage, pick, buildStyles, worthFigure, sections };
+  window.StrategyUI = { guidePage, pick, reveal, buildStyles, worthFigure, sections };
 })();

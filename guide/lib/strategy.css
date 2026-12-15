@@ -1,65 +1,6 @@
 /* 공략 · 추천 빌드 pages (ui/strategy.js). */
-.sg-layout {
-  scroll-margin-top: 68px;
-  display: grid;
-  grid-template-columns: 230px minmax(0, 1fr);
-  gap: 20px;
-  align-items: start;
-}
-.sg-toc {
-  position: sticky;
-  top: 68px;
-  padding: 16px 14px;
-  border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 9px;
-  flex-direction: column;
-  max-height: calc(100vh - 80px);
-  overflow: auto;
-}
-.sg-toc ol {
-  margin: 8px 0 0;
-  padding-left: 20px;
-}
-.sg-toc li {
-  margin: 0 0 2px;
-  color: var(--muted);
-}
-.sg-toc a {
-  display: block;
-  width: 100%;
-  min-height: 0;
-  padding: 5px 8px;
-  border: 0;
-  border-radius: 6px;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: 13.5px;
-  text-align: left;
-  text-decoration: none;
-}
-.sg-toc a:hover span {
-  color: var(--accent);
-}
-.sg-toc li.on a {
-  background: var(--n-300);
-}
-.sg-toc li.on span {
-  color: var(--accent);
-  font-weight: 700;
-}
-.sg-toc small {
-  display: block;
-  color: var(--muted);
-  font-size: 11px;
-  line-height: 1.35;
-}
-.sg-body {
-  display: grid;
-  gap: 18px;
-  min-width: 0;
-}
+.sg-layout { display:block; min-width:0; }
+.sg-body { min-width:0; }
 .sg-sec {
   /* The app has no sticky header; the website sets its own margin (guide.css). */
   scroll-margin-top: 20px;
@@ -790,3 +731,46 @@
 .sg-styles .note {
   margin: 0;
 }
+
+/* Read the short answers first. Chapters stay native, searchable disclosures. */
+body .sg-layout { display:block; min-width:0; }
+.sg-start > h2,.sg-directory h2 { margin:0; font-size:20px; line-height:1.4; }
+.sg-choices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1px; background:var(--line); margin-top:14px; }
+.sg-choices article { background:var(--panel); padding:20px; display:flex; align-items:start; flex-direction:column; }
+.sg-choices b { display:flex; gap:10px; font-size:17px; }
+.sg-choices i { font-style:normal; color:var(--brand); font-weight:800; }
+.sg-choices p { margin:8px 0 14px; color:var(--n-800); font-size:15px; line-height:1.65; word-break:keep-all; overflow-wrap:anywhere; }
+body .sg-choices :is(button,a),body .sg-body a.sg-return { margin-top:auto; font:inherit; font-size:14px; font-weight:700; line-height:1.5; color:var(--brand); text-decoration:none; cursor:pointer; background:none; border:0; padding:6px 0; min-height:32px; }
+.sg-choices :is(a,button):hover,.sg-body a.sg-return:hover { text-decoration:underline; }
+.sg-directory { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin:30px 0 10px; scroll-margin-top:72px; }
+.sg-directory input { background:var(--panel); font:inherit; font-size:14px; color:var(--text); border:1px solid var(--line); border-radius:3px; padding:10px 12px; width:min(100%,290px); }
+.sg-layout .sg-body { display:block; }
+body .sg-layout .sg-body details.sg-sec { border:0; border-bottom:1px solid var(--line); border-radius:0; box-shadow:none; padding:0; background:none; margin:0; scroll-margin-top:76px; }
+body .sg-body .sg-sec:not([hidden]) { display:block; }
+body .sg-body .sg-sec[hidden] { display:none; }
+body .sg-body .sg-sec[open] { padding-bottom:16px; }
+.sg-layout .sg-sec > summary { display:flex; align-items:center; cursor:pointer; justify-content:space-between; padding:15px 6px; list-style:none; }
+.sg-layout .sg-sec > summary::-webkit-details-marker { display:none; }
+.sg-layout .sg-sec > summary::after { content:'+'; color:var(--brand); font-size:20px; line-height:1; margin-left:12px; }
+.sg-layout .sg-sec[open] > summary::after { content:'−'; }
+body .sg-body .sg-sec > summary > h2 { margin:0; padding:0; border:0; font-size:17px; line-height:1.4; }
+.sg-body .sg-sec > summary h2 em { display:inline-block; min-width:32px; color:var(--muted); font-size:14px; }
+body .sg-body .sg-sec[open] > summary h2, .sg-sec > summary:hover h2 { color:var(--brand); }
+.sg-dates { display:flex; flex-wrap:wrap; gap:6px 16px; color:var(--muted); font-size:13px; padding-top:16px; }
+.sg-layout :is([id^=yt-],[id^=fn-]) { scroll-margin-top:86px; }
+@media(max-width:900px){
+  .sg-layout :is([id^=yt-],[id^=fn-]), body .sg-layout .sg-body details.sg-sec, .sg-directory { scroll-margin-top:138px; }
+}
+@media(max-width:720px){
+  body[data-page=index] #app { padding-inline:6px; }
+  .sg-choices { grid-template-columns:1fr; }
+  .sg-choices article { padding:12px 14px 6px; }
+  .sg-choices p { margin:5px 0 0; font-size:14px; }
+  .sg-choices b, body .sg-body .sg-sec > summary > h2 { font-size:16px; }
+  .sg-directory input { width:100%; }
+}
+
+#content .sg-body .sg-sec { padding:0; margin:0; scroll-margin-top:76px; }
+#content .sg-body .sg-sec > summary h2 { font-size:17px; margin:0; border:none; padding:0; }
+#content .sg-body .sg-sec[open] { padding-bottom:16px; }
+#content .sg-body .sg-sec > summary:hover h2 { color:var(--brand); }

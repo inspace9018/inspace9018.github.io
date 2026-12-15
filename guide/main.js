@@ -163,7 +163,7 @@
   const draw = {
     index: () => {
       const note = {ko:'정글과 상자는 2026년 11월 29일 패치를 반영했습니다.',en:'Camp and crate timers reflect the November 29, 2026 patch.',zh:'野点和箱子的计时已按 2026 年 11 月 29 日补丁更新。',ru:'Таймеры лагерей и ящиков обновлены по патчу от 29 ноября 2026 года.'};
-      return StrategyUI.guidePage(data).replace('</p>', ' · '+note[window.SITE_LANG]+'</p>');
+      return StrategyUI.guidePage(data).replace('<span data-patch-date></span>', '<span>'+note[window.SITE_LANG]+'</span>');
     },
     heroes: () => {
       let html = OpggUI.heroes(guideId, guideQuery, heroSort, guideView);
@@ -192,7 +192,7 @@
     for (const b of app.querySelectorAll('button[data-page]')) {
       const a = document.createElement('a'),
         web = { guide: 'heroes.html', comp: 'comp.html', atlas: 'map.html', routes: 'routes.html', strategy: './' }[b.dataset.page];
-      a.href = web || DOWNLOAD;
+      a.href = web ? guideRoot + web : DOWNLOAD;
       a.textContent = web ? b.textContent : `Lookout ${b.textContent}`;
       b.replaceWith(a);
     }
@@ -203,10 +203,15 @@
   document.addEventListener('click', e => {
     if (e.target.closest('a[data-hero-link]')) return;
     // 공략: the 목차, cross-links and footnote marks scroll within the page (kept in the address).
-    const sec = window.StrategyUI?.pick(e.target);
+    // The language switcher rewrites local fragments to /<lang>/guide/#...
+    const jump = e.target.closest('.sg-layout a[href*="#"]');
+    if (jump && (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey)) return;
+    const sec = jump?.hash && jump.origin === location.origin && jump.pathname === location.pathname
+      ? StrategyUI.reveal(jump.hash.slice(1))
+      : window.StrategyUI?.pick(e.target);
     if (sec) {
       e.preventDefault();
-      if (sec.id.startsWith('sg-')) history.replaceState(null, '', '#' + sec.id);
+      if (location.hash !== '#' + sec.id) history.pushState(null, '', '#' + sec.id);
       sec.scrollIntoView({ block: 'start' });
       return;
     }
@@ -290,5 +295,7 @@
   let hash = '';
   try { hash = decodeURIComponent(location.hash.slice(1)); } catch {}
   if (page === 'heroes' && guideView.build && !hash) app.querySelector('.ib-tabs')?.scrollIntoView({block:'center'});
-  if (hash) document.getElementById(hash)?.scrollIntoView();
+  const followHash = id => (page === 'index' ? StrategyUI.reveal(id) : document.getElementById(id))?.scrollIntoView();
+  if (hash) followHash(hash);
+  if (page === 'index') window.addEventListener('hashchange', () => followHash(location.hash.slice(1)));
 })();

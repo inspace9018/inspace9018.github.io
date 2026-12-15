@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Written by lane-electron/tools/build-site-guide.cjs. Edit there, not here. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/guide/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deadlock lane farming guide · When should you leave lane for boxes? | Lookout</title>
+
+    <meta name="description" content="How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian." />
+    <meta property="og:title" content="Deadlock lane farming guide · When should you leave lane for boxes? | Lookout" />
+    <meta property="og:description" content="How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://obeloworks.com/en/guide/lane-farming/" />
+    <meta property="og:image" content="https://obeloworks.com/guide/assets/routes/0-mid-small.jpg" />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="canonical" href="https://obeloworks.com/en/guide/lane-farming/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:site_name" content="룩아웃 Lookout" />
+    <meta name="application-name" content="룩아웃 Lookout" />
+    <meta property="og:image:alt" content="Deadlock lane farming guide · When should you leave lane for boxes? | Lookout" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Deadlock lane farming guide · When should you leave lane for boxes? | Lookout" />
+    <meta name="twitter:description" content="How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian." />
+    <meta name="twitter:image" content="https://obeloworks.com/guide/assets/routes/0-mid-small.jpg" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://obeloworks.com/#publisher","name":"Nexus lab","url":"https://obeloworks.com/"},{"@type":"WebSite","@id":"https://obeloworks.com/#website","name":"룩아웃 Lookout","alternateName":["룩아웃","Lookout","Lookout for Deadlock"],"image":"https://obeloworks.com/brand/lookout-icon-512.png","url":"https://obeloworks.com/","inLanguage":["ko","en","zh-Hans","ru"],"publisher":{"@id":"https://obeloworks.com/#publisher"}},{"@type":"WebPage","@id":"https://obeloworks.com/en/guide/lane-farming/#webpage","url":"https://obeloworks.com/en/guide/lane-farming/","name":"Deadlock lane farming guide · When should you leave lane for boxes? | Lookout","description":"How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian.","inLanguage":"en","isPartOf":{"@id":"https://obeloworks.com/#website"},"mainEntity":{"@id":"https://obeloworks.com/en/guide/lane-farming/#content"},"breadcrumb":{"@id":"https://obeloworks.com/en/guide/lane-farming/#breadcrumbs"}},{"@type":"TechArticle","headline":"Deadlock lane farming guide · When should you leave lane for boxes?","description":"How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian.","inLanguage":"en","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@id":"https://obeloworks.com/#publisher"},"@id":"https://obeloworks.com/en/guide/lane-farming/#content","image":"https://obeloworks.com/guide/assets/routes/0-mid-small.jpg","citation":["https://store.steampowered.com/news/app/1422450/view/680768104678032838","https://store.steampowered.com/news/app/1422450/view/680768104678033485"]},{"@type":"BreadcrumbList","@id":"https://obeloworks.com/en/guide/lane-farming/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Lookout","item":"https://obeloworks.com/en/"},{"@type":"ListItem","position":2,"name":"Guide","item":"https://obeloworks.com/en/guide/"},{"@type":"ListItem","position":3,"name":"Deadlock lane farming guide · When should you leave lane for boxes?","item":"https://obeloworks.com/en/guide/lane-farming/"}]}]}</script>
+    <link rel="alternate" hreflang="ko" href="https://obeloworks.com/guide/lane-farming/" />
+    <link rel="alternate" hreflang="en" href="https://obeloworks.com/en/guide/lane-farming/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://obeloworks.com/zh/guide/lane-farming/" />
+    <link rel="alternate" hreflang="ru" href="https://obeloworks.com/ru/guide/lane-farming/" />
+    <link rel="alternate" hreflang="x-default" href="https://obeloworks.com/guide/lane-farming/" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 256x256" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script src="../guide/lib/site-lang.f5923724dce1.js"></script>
+    <link rel="stylesheet" href="../guide/lib/tokens.css" />
+    <link rel="stylesheet" href="../guide/lib/desktop.css" />
+    <link rel="stylesheet" href="../guide/lib/intel-ui.css" />
+    <link rel="stylesheet" href="../guide/lib/opgg.css" />
+    <link rel="stylesheet" href="../guide/lib/strategy.css" />
+    <link rel="stylesheet" href="../guide/lib/lane-ui.css" />
+    <link rel="stylesheet" href="../guide/lib/route-guide.css" />
+    <link rel="stylesheet" href="../guide/lib/map-atlas.css" />
+    <link rel="stylesheet" href="../guide/lib/painted.css" />
+    <link rel="stylesheet" href="../guide/guide.css" />
+    <link rel="stylesheet" href="../painted-site.css" />
+    <link rel="stylesheet" href="/site-ui.css" />
+    <script defer src="/site-ui.js"></script>
+    <script src="../ad-policy.js"></script>
+    <link rel="stylesheet" href="/guide/share.css" />
+  </head>
+  <body data-title="article" data-page-title="Deadlock lane farming guide · When should you leave lane for boxes?" data-page-description="How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian." data-page="article">
+    <a class="site-skip" href="#site-main">Skip to content</a>
+    <aside class="side">
+      <a class="brand" href="/en/" aria-label="Lookout"><img class="brand-logo" src="/brand/lookout-logo.svg" alt="Lookout" width="406" height="96" /></a>
+      <nav class="menu" aria-label="Menu" data-t-label="menu"><a href="/en/" class="nav-get"><b data-t="nav.download">Download</b><small data-t="nav.download.sub">Free · Windows overlay</small></a><a href="/en/guide/"><b data-t="nav.guide">Guide</b><small data-t="nav.guide.sub">Souls · laning · jungle</small></a><a href="/en/guide/heroes.html"><b data-t="nav.heroes">Heroes</b><small data-t="nav.heroes.sub">Tiers · item builds</small></a><a href="/en/guide/comp.html"><b data-t="nav.comp">Team comp</b><small data-t="nav.comp.sub">Matchups · open picks</small></a><a href="/en/guide/map.html"><b data-t="nav.map">Map</b><small data-t="nav.map.sub">Camps · crates · shops</small></a><a href="/en/guide/routes.html"><b data-t="nav.routes">Lane routes</b><small data-t="nav.routes.sub">Jungle loops between waves</small></a><a href="/en/help/"><b data-t="nav.help">Help</b><small data-t="nav.help.sub">Install · performance · support</small></a></nav>
+      <div class="side-foot">
+        <a class="side-get" href="https://github.com/inspace9018/lookout-releases/releases/latest/download/Lookout-Setup.exe"><span data-t="side.get">Free download for Windows</span><small>Lookout <span data-version>0.1.22</span></small></a>
+        <label class="side-lang"><span class="side-lang-title" id="site-language-label"><span lang="ko">언어</span> / <span lang="en">Language</span> / <span lang="zh">语言</span> / <span lang="ru">Язык</span></span><select data-lang aria-labelledby="site-language-label"><option value="ko" lang="ko">한국어</option><option value="en" selected lang="en">English</option><option value="zh" lang="zh">简体中文</option><option value="ru" lang="ru">Русский</option></select></label>
+        <div class="side-meta"><a href="https://github.com/inspace9018/lookout-releases/issues/new/choose" data-t="side.bug">Report a bug</a><a href="../privacy.html" data-t="side.privacy">Privacy</a></div>
+      </div>
+    </aside>
+    <div class="page">
+      <main id="site-main" class="doc-page lo-article"><nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/en/">Lookout</a> / <a href="/en/guide/">Guide</a></nav><header class="doc-heading"><p class="label">Deadlock · 2026-12-15</p><h1>Deadlock lane farming guide · When should you leave lane for boxes?</h1><p class="doc-lead">How far can you go for crates after pushing a wave? Pick your base and lane, find the nearest camp and decide when to turn back to your Guardian.</p></header><section class="doc-section"><h2>Look for the next wave first</h2><p class="lo-notice">If your wave has crossed the middle and the next enemy wave is still far away, take the nearest boxes. Turn around if the enemy pushes first or your Guardian starts taking damage. In a duo lane, agree who stays before you leave.</p></section><section class="doc-section"><h2>Short routes from your side</h2><p>Use the default map orientation to find your base. Each link opens a small camp loop with a return path. Switch the destination to crates or a power-up on the route page.</p><div class="doc-table"><table class="lo-route-table"><thead><tr><th scope="col">Lane</th><th scope="col">Bottom base</th><th scope="col">Top base</th></tr></thead><tbody><tr><th scope="row">Left</th><td><a href="/en/guide/routes/0-left-small/">Small camp</a></td><td><a href="/en/guide/routes/1-left-small/">Small camp</a></td></tr><tr><th scope="row">Middle</th><td><a href="/en/guide/routes/0-mid-small/">Small camp</a></td><td><a href="/en/guide/routes/1-mid-small/">Small camp</a></td></tr><tr><th scope="row">Right</th><td><a href="/en/guide/routes/0-right-small/">Small camp</a></td><td><a href="/en/guide/routes/1-right-small/">Small camp</a></td></tr></tbody></table></div></section><section class="doc-section"><h2>First spawns and repeat timers</h2><p>Small camps first appear at 2:00 and regular crates at 3:00. Break a regular crate at 3:20 and add 2:45 to get your next check at 6:05. Tunnel crates have a separate timer.</p><p>Finish clearing a medium camp at 5:40 and it returns at 10:20. If you only saw an empty camp, you cannot tell when it was cleared. Catch the next wave first.</p><a href="/en/guide/jungle-timers/">Jungle timers</a></section><section class="doc-section"><h2>When a camp seems to be missing</h2><p>Switch between street and underground on the map. Select the camp marker to check its level. If you are low on health, take a nearby healing snack and head back.</p><a href="/en/guide/map.html?layers=camp-small,camp-medium,camp-large,vault,crate,tough,snack&amp;floor=all">Map of crates and camps</a></section><section class="doc-section"><h2>Official patch notes</h2><a href="https://store.steampowered.com/news/app/1422450/view/680768104678032838">Steam · 2026-11-26</a> · <a href="https://store.steampowered.com/news/app/1422450/view/680768104678033485">Steam · 2026-11-29</a></section><nav class="lo-related" aria-label="Related guides"><strong>Related guides</strong><a href="/en/guide/routes.html">Lane routes</a><a href="/en/guide/heroes.html">Hero builds</a><a href="/en/guide/jungle-timers/">Jungle timers</a></nav></main>
+      <aside class="ad-side" aria-label="Ad" data-t-label="ad">
+        <small data-t="ad">Ad</small>
+        <div class="ad-slot">
+          <a class="ad-house" href="/en/"><b data-t="ad.house.title">Lookout free overlay</b><span data-t="ad.house.text">Shows enemy ultimates, jungle respawns and lane routes over the game during a match.</span><em data-t="ad.house.cta">Free download</em></a>
+          <div id="ad" data-ad="right-rail-1" data-ad-size="300x250"></div>
+        </div>
+        <div class="ad-slot ad-tall"><div data-ad="right-rail-2" data-ad-size="300x600"></div></div>
+      </aside>
+      <footer>
+        <span data-t="foot.note">© 2026 Nexus lab · A fan-made site, not affiliated with Valve</span>
+        <a href="https://github.com/inspace9018/lookout-releases/issues/new/choose" data-t="side.bug">Report a bug</a>
+        <a href="../privacy.html" data-t="foot.privacy">Privacy policy</a>
+      </footer>
+    </div>
+    <script>
+      // The page in the visitor's language (lib/site-lang.js), before the release check below.
+      window.SITE_TEXT?.();
+      // The download buttons always get the newest installer; this writes that release's version and
+      // size next to them. Without an answer the version from the last site build stays.
+      fetch('https://api.github.com/repos/inspace9018/lookout-releases/releases/latest')
+        .then(r => (r.ok ? r.json() : null))
+        .then(r => {
+          const v = r && /^v?(\d+\.\d+\.\d+)$/.exec(r.tag_name || ''),
+            exe = r && (r.assets || []).find(a => a.name === 'Lookout-Setup.exe');
+          if (v) for (const e of document.querySelectorAll('[data-version]')) e.textContent = v[1];
+          if (exe) for (const e of document.querySelectorAll('[data-size]')) e.textContent = Math.round(exe.size / 1048576) + (window.SITE_LANG === 'ru' ? ' МБ' : 'MB');
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

@@ -91,11 +91,11 @@ window.MapAtlas = (() => {
       sub: side, lines: () => [L('기지 안을 지키는 포탑', 'Turret guarding the inside of the base')] },
 
     { group: '정글', id: 'camp-small', name: '소형 캠프', en: 'Small camp', mark: img('atlas/camp-small.png'), color: '#2f6b55', on: 1, pts: () => A().layers['camp-small'],
-      title: campName, lines: () => [...at('weak'), L('3마리 합 영혼 123 + 분당 1.32', '3 creeps, 123 Souls total + 1.32 per min')] },
+      title: campName, lines: () => [...at('weak'), L('소형 3마리 · 1기 기본 43, 분당 기본값의 1.5% 증가 (1기당 내림)', '3 small creeps · base 43 each, +1.5% of base per min (floor per unit)')] },
     { group: '정글', id: 'camp-medium', name: '중형 캠프', en: 'Medium camp', mark: img('atlas/camp-medium.png'), color: '#2d5a8a', on: 1, pts: () => A().layers['camp-medium'],
-      title: campName, lines: () => [...at('medium'), L('1단계(41)·2단계(68) 괴이체가 섞여 나옴', 'A mix of tier 1 (41) and tier 2 (68) neutrals')] },
+      title: campName, lines: () => [...at('medium'), L('1단계(기본 43)·2단계(기본 85) 혼합 · 분당 기본값의 1.5% 증가 (1기당 내림)', 'Mixed tier 1 (base 43) and tier 2 (base 85) · +1.5% of base per min (floor per unit)')] },
     { group: '정글', id: 'camp-large', name: '대형 캠프', en: 'Large camp', mark: img('atlas/camp-large.png'), color: '#8a6a22', on: 1, pts: () => A().layers['camp-large'],
-      title: campName, lines: () => [...at('strong'), L('구성에 따라 영혼 290~543', '290~543 Souls depending on the mix')] },
+      title: campName, lines: () => [...at('strong'), L('대형 1기 기본 189, 분당 기본값의 1.5% 증가 (1기당 내림) · 캠프 합계는 구성에 따라 다름', 'Large creep: base 189, +1.5% of base per min (floor per unit) · camp total depends on the mix')] },
     { group: '정글', id: 'vault', name: '영혼 슬롯머신', en: "Sinner's Sacrifice", mark: img('atlas/vault.png'), color: '#a3512b', on: 1, pts: () => A().layers.vault,
       title: campName, building: p => O().buildings.find(b => b.vaults.includes(p.id)),
       lines: () => [...at('vault'), L('영혼 310 + 분당 3.35', '310 Souls + 3.35 per min'), L('강한 근거리 공격 4번 또는 약한 근거리 공격 8번', '4 Heavy Melee or 8 Light Melee hits'), L('잭팟이면 영구 능력치', 'Jackpot: a permanent stat bonus')] },
@@ -103,7 +103,7 @@ window.MapAtlas = (() => {
       lines: () => [L('차이나타운 종탑의 종', 'A bell in the Chinatown Bell Tower'), L('때리거나 주변을 부수면 종이 울려 모두에게 들림', 'Hitting it or breaking things nearby rings it for everyone to hear')] },
 
     { group: '목표', id: 'mid_boss', name: '중앙 보스', en: 'Mid-Boss', mark: img('atlas/mid-boss.png'), color: '#7a2630', on: 1, big: 1, pts: () => obj('mid_boss').map(p => ({ ...p, u: 1 })),
-      lines: () => [L('파란색 전선 아래 지하 하수도', 'Underground sewer below the Blue lane'), L('경기 시작부터 있음 · 처치 후 7분 → 6분 → 5분 뒤 부활', 'Up from the start · back 7 min → 6 min → 5 min after a kill'), L('영혼 3,000 + 분당 50 (팀 분배)', '3,000 Souls + 50 per min (split across the team)'), L('소생의 보석: 최대 3명이 3분 안에 한 번, 죽은 자리에서 3초 뒤 부활', 'Rejuvenator: up to 3 heroes, once within 3 min, revive where they died after 3 sec')] },
+      lines: () => [L('파란색 전선 아래 지하 하수도', 'Underground sewer below the Blue lane'), L('경기 시작부터 있음 · 처치 후 7분 → 6분 → 5분 뒤 부활', 'Up from the start · back 7 min → 6 min → 5 min after a kill'), L('영혼 1,500 + 분당 25 (팀 분배)', '1,500 Souls + 25 per min (split across the team)'), L('처치 6.5초 후 구덩이 둘레에 수정 3개 · 각각 강한 근거리 공격 1회로 파괴', '3 crystals land around the pit 6.5 sec after the kill · 1 heavy melee breaks each'), L('수정마다 영혼 500 + 분당 9를 팀 전원에게 균등 분배 · 깬 플레이어는 비궁극기 약화 효과 해제 후 완전 회복 · 팀 소생의 보석 1개', 'Each crystal: 500 Souls + 9 per min split evenly across the team; its breaker dispels non-ult debuffs and fully heals; 1 team Rejuvenator'), L('소생의 보석 1개당 3분 안에 한 명이 한 번, 죽은 자리에서 3초 뒤 부활', 'Each Rejuvenator lets one hero revive once within 3 min, where they died after 3 sec')] },
     { group: '목표', id: 'urn', name: '영혼 단지', en: 'Soul Urn', mark: img('atlas/urn.png'), color: '#1f5f6b', on: 1, pts: () => A().layers.urn,
       lines: () => [L('영혼 단지가 나오는 자리', 'Where the Soul Urn appears'), L('10:00부터 5분마다 · 노란색 전선 쪽 먼저, 그다음 초록색 쪽과 번갈아', 'Every 5 min from 10:00 · Yellow lane side first, then alternating with the Green side'), L('배달하면 영혼 250 + 분당 70과 영구 능력치 4개', 'Delivered: 250 Souls + 70 per min and 4 permanent stat bonuses')] },
     { group: '목표', id: 'rift', name: '불안정한 균열', en: 'Unstable Rift', mark: svg('rift'), color: '#6b3fa0', on: 1, pts: () => A().layers.rift,
@@ -114,7 +114,7 @@ window.MapAtlas = (() => {
     { group: '상점', id: 'shop', name: '상점', en: 'Shop', mark: img('atlas/shop.png'), color: '#2a6f4e', on: 1, pts: () => A().layers.shop,
       title: p => (p.kind === 'base' ? L('기지 상점', 'Base shop') : L('전선 상점', 'Lane shop')), sub: side, lines: () => [L('아이템 구매 · 상점 범위를 벗어나기 전이면 전액 환불', 'Buy items · full refund until you leave the shop area')] },
     { group: '상점', id: 'secret-shop', name: '지하 상점', en: 'Underground shop', mark: img('atlas/shop.png'), color: '#5a3b8a', on: 1, pts: () => A().layers['secret-shop'],
-      lines: () => [L('지하 터널 안의 상점', 'A shop inside the underground tunnels')] },
+      lines: () => [L('지하 터널 안의 상점', 'A shop inside the underground tunnels'), L('터널 안 이동 속도 +50%', 'Move speed in tunnels +50%')] },
 
     { group: '이동', id: 'zipline', name: '집라인', en: 'Zipline', mark: svg('line'), color: '#29b1cc', on: 1, line: 1, pts: () => [],
       lines: () => [L('전선마다 기지에서 앞쪽까지 이어진 집라인', 'Each lane has a zipline from the base to the front')] },
@@ -127,14 +127,14 @@ window.MapAtlas = (() => {
 
     { group: '아이템', id: 'crate', name: '상자', en: 'Crate', mark: svg('crate'), color: '#7a5532', on: 0, small: 1, pts: () => A().layers.crate,
       title: p => (p.n > 1 ? L(`상자 ${p.n}개`, `${p.n} crates`) : L('상자', 'Crate')),
-      lines: () => [L('3:00부터 3분마다 (터널 상자는 5분)', 'Every 3 min from 3:00 (tunnel crates every 5 min)'), L('부수면 60% 확률로 영혼 23 + 분당 2', 'Broken: 60% chance of 23 Souls + 2 per min')] },
+      lines: () => [L('3:00 첫 생성 · 부순 뒤 2분 45초 (터널 상자는 5분)', 'First spawn 3:00 · respawn 2 min 45 sec (tunnel crates every 5 min)'), L('부수면 60% 확률로 영혼 18 + 분당 2', 'Broken: 60% chance of 18 Souls + 2 per min')] },
     { group: '아이템', id: 'tough', name: '튼튼한 상자', en: 'Tough crate', mark: svg('tough'), color: '#6b3a2a', on: 0, small: 1, pts: () => A().layers.tough,
       title: p => (p.n > 1 ? L(`튼튼한 상자 ${p.n}개`, `${p.n} tough crates`) : L('튼튼한 상자', 'Tough crate')),
-      lines: () => [L('강한 근거리 공격으로만 부서짐', 'Breaks only to Heavy Melee'), L('100% 영혼 46 + 분당 4', '100%: 46 Souls + 4 per min')] },
+      lines: () => [L('강한 근거리 공격으로만 부서짐', 'Breaks only to Heavy Melee'), L('100% 영혼 36 + 분당 4', '100%: 36 Souls + 4 per min')] },
     { group: '아이템', id: 'statue', name: '황금 조각상', en: 'Golden Statue', mark: img('atlas/statue.png'), color: '#9a7a1c', on: 0, small: 1, pts: () => A().layers.statue,
       lines: () => [L('황금 조각상이 생길 수 있는 자리', 'Where a Golden Statue can appear'), L('3:00 첫 생성 · 부순 뒤 3:00', 'First spawn 3:00 · back 3:00 after broken'), L('부수면 50% 확률로 영구 능력치', 'Broken: 50% chance of a permanent stat bonus')] },
     { group: '아이템', id: 'snack', name: '치유 간식', en: 'Healing Snack', mark: svg('snack'), color: '#2f7a3a', on: 1, small: 1, pts: () => A().layers.snack,
-      lines: () => [L('주우면 체력 회복', 'Pick it up to heal')] },
+      lines: () => [L('주우면 최대 체력의 14% 회복', 'Pick it up to heal 14% of max HP')] },
 
     { group: '지형', id: 'vent', name: '증기 구멍', en: 'Steam vent', mark: svg('vent'), color: '#4f5b66', on: 0, small: 1, pts: () => A().layers.vent,
       lines: () => [L('위에 서 있으면 은신, 체력이 조금 회복됨', 'Stand on it to turn invisible and heal a little')] },
@@ -406,6 +406,9 @@ window.MapAtlas = (() => {
       place();
     });
     root.addEventListener('click', e => {
+      // Keyboard and assistive activation don't emit a pointerup.
+      const marker = e.target.closest('.ma-m');
+      if (marker && e.detail === 0) return card(marker);
       // button[data-floor]: the root itself carries data-floor for the CSS, and every click is inside it.
       const b = e.target.closest('[data-ma], button[data-floor]');
       if (!b) return;
@@ -463,7 +466,59 @@ window.MapAtlas = (() => {
       if (fitted) root.dataset.fitted = fitted;
     }
     slot.replaceWith(root);
+    restore();
     place();
   }
-  return { page, mount, kinds: KINDS };
+  function focusRoute(points) {
+    card(null);
+    const target = window.FarmingRouteLink?.frame(points, size(), view.flip);
+    if (!target) return;
+    Object.assign(view, target);
+    root.dataset.fitted = '1';
+    place();
+  }
+  function share() {
+    const u = new URL(location.pathname,location.origin);
+    const route = window.FarmingRouteLink?.read(location.href,location.origin);
+    if (route && root.classList.contains('fr-web-active')) u.searchParams.set(route.type,route.id);
+    const { w,h,s } = size();
+    u.searchParams.set('layers',KINDS.map(k=>k.id).filter(id=>view.shown.has(id)).join(','));
+    u.searchParams.set('floor',view.floor);
+    if (view.flip) u.searchParams.set('flip','1');
+    if (s) u.searchParams.set('view',[view.z,(w/2-view.x)/(s*view.z),(h/2-view.y)/(s*view.z)].map(v=>+v.toFixed(4)).join(','));
+    if (view.pick) u.searchParams.set('pin',view.pick.join(':'));
+    return u;
+  }
+  function restore() {
+    if (root.dataset.restored) return;
+    root.dataset.restored='1';
+    window.FarmingRouteWeb?.mount(root,focusRoute);
+    const q = new URLSearchParams(location.search);
+    if (q.has('layers')) {
+      const ids = q.get('layers').split(',');
+      if (ids.every(id => kind(id)) || !q.get('layers')) view.shown = new Set(ids.filter(Boolean));
+    }
+    if (['all','street','under'].includes(q.get('floor'))) view.floor = q.get('floor');
+    view.flip = q.get('flip') === '1';
+    const xyz = (q.get('view') || '').split(',').map(Number);
+    if (xyz.length === 3 && xyz.every(Number.isFinite) && xyz[0]>=1 && xyz[0]<=10) {
+      const {w,h,s} = size();
+      if (s) {
+        view.z = xyz[0]; view.x = w/2-xyz[1]*s*view.z; view.y = h/2-xyz[2]*s*view.z;
+        root.dataset.fitted = '1';
+        clamp();
+      }
+    }
+    const pin = /^([a-z0-9-]+):(\d{1,4})$/.exec(q.get('pin') || '');
+    if (pin && kind(pin[1])) {
+      const marker = $(`.ma-m[data-k="${pin[1]}"][data-i="${pin[2]}"]`);
+      if (marker) {
+        view.shown.add(pin[1]);
+        card(marker);
+      }
+    }
+    // Opening a link must not overwrite the recipient's saved map filters.
+    apply();
+  }
+  return { page, mount, share, kinds: KINDS };
 })();

@@ -279,19 +279,24 @@
     const names=ids=>ids.map(id=>{const g=window.IntelUI.guide(id);return '<span>'+portrait(id)+'<b>'+esc((g&&heroName(g))||L('식별 대기','Not identified'))+'</b></span>';}).join('');
     return '<div class="op-lane-summary"><div>'+names(us)+'</div><small>'+L('우리 전선','Our lane')+'</small><b class="op-versus">VS</b><div>'+names(them)+'</div><small>'+L('상대 전선','Their lane')+(!them.length?L(' · 배정·관측 대기',' · waiting to be seen'):'')+'</small></div>';
   }
-  function match(s, view, actions) {
-    const live = s.live || {},
-      ours = [live.local?.heroId, ...(live.allies || []).map(a => a.heroId)].filter(Number.isInteger),
-      theirs = (live.opponents || []).map(o => o.heroId).filter(Number.isInteger),
-      ok = s.connection?.code === 'receiving' && !live.stale;
+  function matchOverview(s) {
+    const live = s.live || {};
+    if (s.brawl?.on) return `<section class="op-box home-brawl"><div><h3>${L('길거리 난투', 'Street Brawl')}</h3><p>${L('난투 전용 영웅·아이템 순위를 확인하세요.', 'Explore hero and item rankings for Street Brawl.')}</p></div><button data-page="brawl">${L('난투 순위 보기', 'View Brawl rankings')}</button></section>`;
     // Most urgent first: what to do now and the objective timers, then the lane, then who is in the
     // match, then where to go after the wave.
     const primary = (s.coach||[]).find(c=>!['plan','comp','items','team','clock-wait'].includes(c.id));
     const sentence = primary?.body?.split(/(?<=[.!?])\s+/)[0] || '';
     const now = primary ? '<div class="iu-card top"><b>'+esc(primary.title)+'</b><p>'+esc(sentence)+'</p></div>' : L('<p class="op-empty">경기 화면이 읽히면 지금 할 일이 여기 뜹니다.</p>', '<p class="op-empty">What to do now shows here once the game screen is read.</p>');
-    return `<div class="op-strip"><div><span class="op-live ${ok ? 'on' : ''}">${ok ? 'LIVE' : L('대기', 'Waiting')}</span><b>${
+    return `<div class="op-grid3 op-now"><section class="op-box op-todo"><h3>${L('지금 할 행동', 'Do now')}</h3>${now}<small class="op-phase">${esc(window.MatchPhase?.of(live.seconds).label||L('시간 확인 중', 'Reading the clock'))}</small></section><section class="op-box"><h3>${L('다음 목표물', 'Next objective')}</h3>${nextObjective(s)}</section><section class="op-box"><h3>${L('내 전선 · 상대', 'My lane · opponents')}</h3>${laneSummary(s)}</section></div>`;
+  }
+  function match(s, view, actions, detailsOnly = false) {
+    const live = s.live || {},
+      ours = [live.local?.heroId, ...(live.allies || []).map(a => a.heroId)].filter(Number.isInteger),
+      theirs = (live.opponents || []).map(o => o.heroId).filter(Number.isInteger),
+      ok = s.connection?.code === 'receiving' && !live.stale;
+    return `${detailsOnly ? '' : `<div class="op-strip"><div><span class="op-live ${ok ? 'on' : ''}">${ok ? 'LIVE' : L('대기', 'Waiting')}</span><b>${
       Number.isFinite(live.seconds) ? window.IntelUI.clock(live.seconds) : '--:--'
-    }</b><span>${esc(s.connection?.message || '')}</span></div><div class="op-actions">${actions}</div></div><div class="op-grid3 op-now"><section class="op-box op-todo"><h3>${L('지금 할 행동', 'Do now')}</h3>${now}<small class="op-phase">${esc(window.MatchPhase?.of(live.seconds).label||L('시간 확인 중', 'Reading the clock'))}</small></section><section class="op-box"><h3>${L('다음 목표물', 'Next objective')}</h3>${nextObjective(s)}</section><section class="op-box"><h3>${L('내 전선 · 상대', 'My lane · opponents')}</h3>${laneSummary(s)}</section></div>${window.DashboardUI ? DashboardUI.disclosure('match-reading', L('화면 인식 상태', 'Screen reading status'), `<div data-reading-status>${window.ReadingStatus?.html(s) || ''}</div>`, !ok) : `<section class="op-box status-summary" data-reading-status>${window.ReadingStatus?.html(s) || ''}</section>`}<details class="op-box op-more"><summary>${L('능력·빌드·운영과 전체 목표물 자세히', 'Abilities, builds, game plan and all objectives')}</summary><div class="op-grid3"><section><h3>${L('추가 안내·운영', 'More tips · game plan')}</h3>${window.IntelUI.now(s,4)}</section><section><h3>${L('전체 목표물', 'All objectives')}</h3>${window.IntelUI.timers(s)}</section><section><h3>${L('전선 상대 상세', 'Lane opponents in detail')}</h3>${window.IntelUI.lane(s,'',{...view,detail:true})}</section></div></details><div class="op-teams">${teamTable(
+    }</b><span>${esc(s.connection?.message || '')}</span></div><div class="op-actions">${actions}</div></div>${matchOverview(s)}`}${window.DashboardUI ? DashboardUI.disclosure('match-reading', L('화면 인식 상태', 'Screen reading status'), `<div data-reading-status>${window.ReadingStatus?.html(s) || ''}</div>`, !ok) : `<section class="op-box status-summary" data-reading-status>${window.ReadingStatus?.html(s) || ''}</section>`}<details class="op-box op-more"><summary>${L('능력·빌드·운영과 전체 목표물 자세히', 'Abilities, builds, game plan and all objectives')}</summary><div class="op-grid3"><section><h3>${L('추가 안내·운영', 'More tips · game plan')}</h3>${window.IntelUI.now(s,4)}</section><section><h3>${L('전체 목표물', 'All objectives')}</h3>${window.IntelUI.timers(s)}</section><section><h3>${L('전선 상대 상세', 'Lane opponents in detail')}</h3>${window.IntelUI.lane(s,'',{...view,detail:true})}</section></div></details><div class="op-teams">${teamTable(
       L('우리 팀', 'Our team'),
       'ally',
       ours,
@@ -546,18 +551,21 @@
       )
       .join('');
     const skip = b.skip.map((x, i) => ibTile(x, 'skip', `skip:0:${i}`, sel)).join('');
+    const extra = (key, title, body) =>
+      body && window.DashboardUI ? DashboardUI.disclosure(key, title, body) : body;
+    const explanation = `<p class="ib-foot">${esc(rankRule())} ${L(
+      '아이콘 아래 숫자: 같은 가격대 아이템 대비 승률 차이. 이 빌드에서 그 아이템을 산 판을 같은 길이(5분 단위) 경기와 비교한 뒤, 같은 가격 아이템들의 평균을 뺀 값입니다. 비싼 아이템은 영혼이 넉넉한(이기는) 판에서 많이 사기 때문에 가격대끼리만 비교합니다. 아이템을 누르면 효과와 전체 통계가 나옵니다. 표시 승률은 빌드군의 통계이며, 완성안 12개를 동시에 보유한 승률은 아닙니다.',
+      'Number under each icon: win rate difference against items at the same price. Games in this build where the item was bought are compared with games of the same length (5-min steps), then the average of items at the same price is taken away. Expensive items are bought more in games with Souls to spare (winning ones), so only items at the same price are compared. Click an item for its effects and full stats. Win rates shown are for the build group, not for holding all 12 items of the final build at once.'
+    )}</p>`;
     const statsView = () =>
-      `${ibOrder(id, b)}<div class="ib-body"><div class="ib-main"><div class="ib-phases">${phases}</div>${ibFinish(b,sel)}${
+      `${extra('ability-order', L('능력 강화 순서', 'Ability upgrade order'), ibOrder(id, b))}<div class="ib-body"><div class="ib-main"><div class="ib-phases">${phases}</div>${ibFinish(b,sel)}${
       counters ? `<h4 class="ib-sub">${L('상황 대비 <small>필요할 때 완성안의 아이템과 교체</small>', 'Counters <small>swap into the final build when needed</small>')}</h4><div class="ib-threats">${counters}</div>` : ''
     }${skip ? `<h4 class="ib-sub">${L('비추천 <small>많이 사지만 이 빌드엔 덜 맞는 아이템</small>', 'Not recommended <small>often bought, but a poor fit for this build</small>')}</h4><div class="ib-row">${skip}</div>` : ''}</div><aside class="ib-side">${ibDetail(
       selX,
       selKind,
       b,
       heroKo
-    )}</aside></div><p class="ib-foot">${esc(rankRule())} ${L(
-      '아이콘 아래 숫자: 같은 가격대 아이템 대비 승률 차이. 이 빌드에서 그 아이템을 산 판을 같은 길이(5분 단위) 경기와 비교한 뒤, 같은 가격 아이템들의 평균을 뺀 값입니다. 비싼 아이템은 영혼이 넉넉한(이기는) 판에서 많이 사기 때문에 가격대끼리만 비교합니다. 아이템을 누르면 효과와 전체 통계가 나옵니다. 표시 승률은 빌드군의 통계이며, 완성안 12개를 동시에 보유한 승률은 아닙니다.',
-      'Number under each icon: win rate difference against items at the same price. Games in this build where the item was bought are compared with games of the same length (5-min steps), then the average of items at the same price is taken away. Expensive items are bought more in games with Souls to spare (winning ones), so only items at the same price are compared. Click an item for its effects and full stats. Win rates shown are for the build group, not for holding all 12 items of the final build at once.'
-    )}</p>`;
+    )}</aside></div>${extra('item-stats', L('순위와 승률 계산 방식', 'How ranking and win rate work'), explanation)}`;
     return `<section class="op-box op-ib"><div class="op-box-head"><h3>${L(
       `아이템 빌드 <small>최근 ${window.HERO_ITEM_BUILDS.days}일 ${esc(heroKo)} ${num(H.n)}판 · 평균 승률 ${H.win.toFixed(1)}%</small>`,
       `Item builds <small>last ${window.HERO_ITEM_BUILDS.days} days, ${num(H.n)} ${esc(heroKo)} games · average win rate ${H.win.toFixed(1)}%</small>`
@@ -634,13 +642,19 @@
           }${spikes ? `<h4>${L('파워 스파이크', 'Power spikes')}</h4><p>${esc(spikes)}</p>` : ''}${
             none(withTips) ? '' : `<h4>${L('같은 팀일 때', 'With them on your team')}</h4><ul class="op-list-tips">${li(withTips)}</ul>`
           }</section>`;
+    const stats = `<div class="op-stats">
+      <div><small>${L('승률','Win rate')}</small><b>${pct(t?.winRate?.overall)}</b></div>
+      <div><small>${L('픽률','Pick rate')}</small><b>${pct(pickRate(id))}</b></div>
+      <div><small>${L('28분 전','Under 28 min')}</small><b>${pct(t?.winRate?.short)}</b></div>
+      <div><small>${L('40분 후','Over 40 min')}</small><b>${pct(t?.winRate?.long)}</b></div>
+    </div>`;
     const summary = `<section class="op-box op-hero-head">${portrait(id, 'lg')}<div><h2>${esc(I18N.name(g))}${L(` <small>${esc(g.en)}</small>`, '')}</h2><p>${tierBadge(id)} <span>${esc(ROLE[g.role] || '')}</span> · <span>${esc(
       [CURVE[t?.curve], FIGHT[t?.fight] && FIGHT[t?.fight] + L(' 중심', ' focus')].filter(Boolean).join(' · ')
-    )}</span></p>${none(style) ? '' : `<p class="op-concept">${esc(style || '')}</p>`}<div class="op-stats"><div><small>${L('승률', 'Win rate')}</small><b>${pct(t?.winRate?.overall)}</b></div><div><small>${L('픽률', 'Pick rate')}</small><b>${pct(pickRate(id))}</b></div><div><small>${L('28분 전', 'Under 28 min')}</small><b>${pct(
-      t?.winRate?.short
-    )}</b></div><div><small>${L('40분 후', 'Over 40 min')}</small><b>${pct(t?.winRate?.long)}</b></div></div></div><div class="op-skill-icons">${abilities
+    )}</span></p>${none(style) ? '' : `<p class="op-concept">${esc(style || '')}</p>`}${window.DashboardUI ? '' : stats}</div>${window.DashboardUI ? `<div class="op-hero-actions"><button type="button" class="primary" data-community-stats="${id}">${L('통계 빌드', 'Statistics builds')}</button>${window.CommunityBuildsUI ? `<button type="button" data-community-hero="${id}">${L('인기 빌드', 'Popular builds')}</button>` : ''}</div>` : ''}<div class="op-skill-icons">${abilities
       .map(a => `<span><img src="assets/abilities/${id}-${a.slot}.png" alt=""><small>${a.slot}</small></span>`)
-      .join('')}</div></section>`;
+      .join('')}</div>${window.DashboardUI ? `<details class="op-stat-context">
+        <summary>${L('승률','Win rate')} · ${L('픽률','Pick rate')}${Number.isFinite(t?.winRate?.matches)?` · ${L('분석 경기','Analyzed matches')} <b>${t.winRate.matches.toLocaleString(I18N.locale)}</b>`:''}</summary>
+        ${stats}</details>`:''}</section>`;
     const builds = `${ib}${window.StrategyUI?.buildStyles(id) || ''}`;
     const abilityContent = `<div class="op-cols"><section class="op-box"><h3>${L(
       '능력 마스터 순서 <small>먼저 마스터하는 능력 · 최근 30일</small>',
@@ -656,14 +670,17 @@
       .join('')}${gunLine ? `<div class="op-ability gun"><span>${L('총', 'Gun')}</span><div><b>${esc(L(`${g.ko}의 총`, `${I18N.name(g)}'s gun`))}</b><p>${esc(gunLine)}</p></div></div>` : ''}</section></div>`;
     // The website also consumes this renderer, without the desktop's topic controller.
     if (!window.DashboardUI) return `${summary}${builds}${abilityContent}<div class="op-cols">${vsBox}${planBox}</div>`;
+    const coreTips = (tx(g, 'core') || []).slice(0, 3),
+      startingGuide = `<section class="op-box hero-start"><h3>${L('먼저 이것만 기억하세요', 'Start with these essentials')}</h3><ol class="hero-start-cards">${coreTips.map((tip, n) => `<li><span>${n+1}</span><p>${esc(tip)}</p></li>`).join('')}</ol></section>${planBox}`;
     return summary + DashboardUI.tabs('hero-' + id, L('영웅 상세', 'Hero details'), [
-      { key: 'builds', label: L('아이템 빌드', 'Item builds'), html: `${window.CommunityBuildsUI ? DashboardUI.buildSources('stats', id) : ''}${builds}` },
+      { key: 'start', label: L('시작 가이드', 'Starting guide'), html: startingGuide },
       { key: 'abilities', label: L('능력', 'Abilities'), html: abilityContent },
+      { key: 'builds', label: L('빌드', 'Builds'), html: `${window.CommunityBuildsUI ? DashboardUI.buildSources('stats', id) : ''}${builds}` },
       { key: 'matchup', label: L('상대법 · 운영', 'Matchup and game plan'), html: `<div class="op-cols">${vsBox}${planBox}</div>` }
     ]);
   }
   function heroes(selected, query, sort, view) {
     return `<div class="op-heroes">${heroTable(selected, query, sort)}<div class="op-detail">${heroPage(selected, view)}</div></div>`;
   }
-  window.OpggUI = { match, heroes, tier };
+  window.OpggUI = { match, matchOverview, heroes, tier };
 })();

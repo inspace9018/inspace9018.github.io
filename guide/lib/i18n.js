@@ -90,6 +90,16 @@
     get lang() {
       return lang;
     },
+    // Synchronous text generation for an explicitly captured language, without changing the UI.
+    withLanguage(next, render) {
+      const previous = lang;
+      try {
+        lang = LANGS.includes(next) ? next : 'ko';
+        return render(I18N.L);
+      } finally {
+        lang = previous;
+      }
+    },
     // Not Korean: English, or a language built on the English.
     get foreign() {
       return lang !== 'ko';

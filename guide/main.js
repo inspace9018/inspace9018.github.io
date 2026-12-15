@@ -40,6 +40,8 @@
   let guideId = heroParam || (window.HERO_GUIDE || [])[0]?.id,
     guideQuery = '',
     heroSort = 'tier';
+  const heroBuilds = () => window.HERO_ITEM_BUILDS?.heroes?.[guideId]?.builds || [];
+  if (heroBuilds().some(b => b.id === params.get('build'))) guideView.build = params.get('build');
   // 조합 분석: kept in this browser only.
   let comp = { us: [], them: [] },
     compSide = 'us';
@@ -53,7 +55,67 @@
     } catch {}
   };
   // 라인 동선
-  let routePick = { team: null, band: null, plan: null };
+  const routeMatch = /^([01])-(left|mid|right)-(small|loot|buff)$/.exec(document.body.dataset.route || '');
+  const valid = (name, choices) => choices.includes(params.get(name)) ? params.get(name) : null;
+  let routePick = {
+    team: Number(valid('team', ['0','1']) ?? routeMatch?.[1] ?? 0),
+    band: valid('band', ['left','mid','right']) || routeMatch?.[2] || 'mid',
+    plan: valid('plan', ['small','loot','buff']) || routeMatch?.[3] || 'small'
+  };
+  const guideRoot = (window.SITE_LANG === 'ko' ? '' : '/' + window.SITE_LANG) + '/guide/';
+  function shareUrl() {
+    // Never forward search terms, campaign IDs, arbitrary query fields or local profile data.
+    if (page === 'routes') return new URL(guideRoot + 'routes/' + [routePick.team,routePick.band,routePick.plan].join('-') + '/', location.origin);
+    if (page === 'map') return MapAtlas.share();
+    const u = new URL(heroAddress(guideId) || guideRoot + 'heroes.html', location.origin);
+    const chosen = heroBuilds().find(b => b.id === guideView.build) || heroBuilds()[0];
+    if (chosen) u.searchParams.set('build', chosen.id);
+    return u;
+  }
+  function shareControl() {
+    const lang = ['ko','en','zh','ru'].indexOf(window.SITE_LANG);
+    const labels = {
+      map:['지도 링크 복사','Copy map link','复制地图链接','Скопировать карту'],
+      routes:['동선 링크 복사','Copy route link','复制路线链接','Скопировать маршрут'],
+      heroes:['빌드 링크 복사','Copy build link','复制出装链接','Скопировать сборку']
+    };
+    if (!labels[page] || (page === 'heroes' && (!document.body.dataset.heroId || !heroBuilds().length))) return;
+    const box = document.createElement('div');
+    box.className = 'lo-share';
+    const copy = document.createElement('button');
+    copy.type = 'button';
+    copy.innerHTML = '<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l2-2"/></svg>';
+    const label = labels[page][lang] || labels[page][1];
+    copy.append(label);
+    const status = document.createElement('span');
+    status.setAttribute('role','status');
+    const fallback = document.createElement('input');
+    fallback.readOnly = true;
+    fallback.hidden = true;
+    fallback.setAttribute('aria-label',label);
+    box.append(copy,status,fallback);
+    const heading = app.querySelector('.page-heading');
+    if (!heading) return;
+    heading.append(box);
+    let clear;
+    copy.addEventListener('click', async event => {
+      event.stopPropagation();
+      const url = shareUrl();
+      fallback.hidden = true;
+      clearTimeout(clear);
+      try {
+        await navigator.clipboard.writeText(url.href);
+        status.textContent = ['복사했어요','Copied','已复制','Скопировано'][lang];
+        clear = setTimeout(()=>status.textContent='',2200);
+      } catch {
+        fallback.value = url.href;
+        fallback.hidden = false;
+        fallback.focus();
+        fallback.select();
+        status.textContent = ['선택된 주소를 복사하세요','Copy the selected link','复制选中的链接','Скопируйте выделенную ссылку'][lang];
+      }
+    });
+  }
 
   function compPage() {
     const list = window.HERO_GUIDE || [];
@@ -99,12 +161,19 @@
   }
 
   const draw = {
-    index: () => StrategyUI.guidePage(data),
+    index: () => {
+      const note = {ko:'정글과 상자는 2026년 11월 29일 패치를 반영했습니다.',en:'Camp and crate timers reflect the November 29, 2026 patch.',zh:'野点和箱子的计时已按 2026 年 11 月 29 日补丁更新。',ru:'Таймеры лагерей и ящиков обновлены по патчу от 29 ноября 2026 года.'};
+      return StrategyUI.guidePage(data).replace('</p>', ' · '+note[window.SITE_LANG]+'</p>');
+    },
     heroes: () => {
       let html = OpggUI.heroes(guideId, guideQuery, heroSort, guideView);
       if (document.body.dataset.heroId) html = html.replace(/<section class="op-box op-list">[\s\S]*?<\/section>/, '');
       else html = html.replace(/(<tr[^>]*data-guide-id="(\d+)"[^>]*>[\s\S]*?<b>)([\s\S]*?)(<\/b>)/g, (all, before, id, name, after) => before + '<a data-hero-link href="' + heroAddress(id) + '">' + name + '</a>' + after);
       const stats = window.HERO_ITEM_BUILDS;
+      if (stats) {
+        const period = {ko:'30일 집계', en:'30-day sample',zh:'30 天统计',ru:'Выборка за 30 дней'}[window.SITE_LANG];
+        html = html.replace(/최근 30일|(?:in the |the )?last 30 days|最近 ?30 ?天|过去 ?30 ?天|за последние 30 дней/gi, period+' ('+esc(stats.updated)+')');
+      }
       const scope = document.body.dataset.heroId && stats ? '<p class="note hero-scope">' + stats.updated + ' · ' + stats.days + ' days · ' + esc(stats.source) + ' · <a href="https://deadlock-api.com/">Deadlock API</a></p>' : '';
       return heading(document.body.dataset.pageTitle, document.body.dataset.pageDescription) + html + scope;
     },
@@ -113,8 +182,11 @@
     routes: () => RouteGuide.page(data, routePick, heading)
   };
   function render() {
+    const related = app.querySelector('nav.lo-related');
     app.innerHTML = draw[page]();
+    if (related) app.append(related);
     if (page === 'map') MapAtlas.mount();
+    shareControl();
     if (page === 'index') app.querySelector('.page-heading h1').textContent = L('데드락 공략', 'Deadlock guide');
     // Buttons that open another app page become links to the matching web page, or to the download.
     for (const b of app.querySelectorAll('button[data-page]')) {
@@ -157,6 +229,7 @@
       if (setHero(guideId)) return;
     } else if (d.heroBuild) {
       guideView.build = d.heroBuild;
+      history.replaceState(null, '', shareUrl());
       guideView.item = null;
     } else if (d.ibItem) guideView.item = d.ibItem;
     else if (d.ibSheet) guideView.sheet = d.ibSheet === 'on';
@@ -185,6 +258,7 @@
       saveComp();
     } else if (page === 'heroes' && d.skill !== undefined) guideView.skill = +d.skill;
     else if (!IntelUI.handle(b, data, guideView, render)) return;
+    if (page === 'routes') history.replaceState(null, '', shareUrl());
     render();
   });
   document.addEventListener('input', e => {
@@ -213,6 +287,8 @@
 
   // Opening /guide/#sg-jungle scrolls to that section; #yt-<id> is a video in the 유튜브 section.
   render();
-  const hash = decodeURIComponent(location.hash.slice(1));
+  let hash = '';
+  try { hash = decodeURIComponent(location.hash.slice(1)); } catch {}
+  if (page === 'heroes' && guideView.build && !hash) app.querySelector('.ib-tabs')?.scrollIntoView({block:'center'});
   if (hash) document.getElementById(hash)?.scrollIntoView();
 })();

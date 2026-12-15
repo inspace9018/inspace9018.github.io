@@ -1,0 +1,98 @@
+<!doctype html>
+<!-- Written by lane-electron/tools/build-site-guide.cjs. Edit there, not here. -->
+<html lang="zh-Hans">
+  <head>
+    <meta charset="utf-8" />
+    <base href="/guide/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Deadlock 对线发育攻略 · 什么时候离线打箱子？ | Lookout</title>
+
+    <meta name="description" content="推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。" />
+    <meta property="og:title" content="Deadlock 对线发育攻略 · 什么时候离线打箱子？ | Lookout" />
+    <meta property="og:description" content="推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://obeloworks.com/zh/guide/lane-farming/" />
+    <meta property="og:image" content="https://obeloworks.com/guide/assets/routes/0-mid-small.jpg" />
+    <meta name="theme-color" content="#16130f" />
+    <link rel="canonical" href="https://obeloworks.com/zh/guide/lane-farming/" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta property="og:locale" content="zh_CN" />
+    <meta property="og:site_name" content="룩아웃 Lookout" />
+    <meta name="application-name" content="룩아웃 Lookout" />
+    <meta property="og:image:alt" content="Deadlock 对线发育攻略 · 什么时候离线打箱子？ | Lookout" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Deadlock 对线发育攻略 · 什么时候离线打箱子？ | Lookout" />
+    <meta name="twitter:description" content="推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。" />
+    <meta name="twitter:image" content="https://obeloworks.com/guide/assets/routes/0-mid-small.jpg" />
+    <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Organization","@id":"https://obeloworks.com/#publisher","name":"Nexus lab","url":"https://obeloworks.com/"},{"@type":"WebSite","@id":"https://obeloworks.com/#website","name":"룩아웃 Lookout","alternateName":["룩아웃","Lookout","Lookout for Deadlock"],"image":"https://obeloworks.com/brand/lookout-icon-512.png","url":"https://obeloworks.com/","inLanguage":["ko","en","zh-Hans","ru"],"publisher":{"@id":"https://obeloworks.com/#publisher"}},{"@type":"WebPage","@id":"https://obeloworks.com/zh/guide/lane-farming/#webpage","url":"https://obeloworks.com/zh/guide/lane-farming/","name":"Deadlock 对线发育攻略 · 什么时候离线打箱子？ | Lookout","description":"推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。","inLanguage":"zh-Hans","isPartOf":{"@id":"https://obeloworks.com/#website"},"mainEntity":{"@id":"https://obeloworks.com/zh/guide/lane-farming/#content"},"breadcrumb":{"@id":"https://obeloworks.com/zh/guide/lane-farming/#breadcrumbs"}},{"@type":"TechArticle","headline":"Deadlock 对线发育攻略 · 什么时候离线打箱子？","description":"推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。","inLanguage":"zh","datePublished":"2026-12-15","dateModified":"2026-12-15","author":{"@id":"https://obeloworks.com/#publisher"},"@id":"https://obeloworks.com/zh/guide/lane-farming/#content","image":"https://obeloworks.com/guide/assets/routes/0-mid-small.jpg","citation":["https://store.steampowered.com/news/app/1422450/view/680768104678032838","https://store.steampowered.com/news/app/1422450/view/680768104678033485"]},{"@type":"BreadcrumbList","@id":"https://obeloworks.com/zh/guide/lane-farming/#breadcrumbs","itemListElement":[{"@type":"ListItem","position":1,"name":"Lookout","item":"https://obeloworks.com/zh/"},{"@type":"ListItem","position":2,"name":"攻略","item":"https://obeloworks.com/zh/guide/"},{"@type":"ListItem","position":3,"name":"Deadlock 对线发育攻略 · 什么时候离线打箱子？","item":"https://obeloworks.com/zh/guide/lane-farming/"}]}]}</script>
+    <link rel="alternate" hreflang="ko" href="https://obeloworks.com/guide/lane-farming/" />
+    <link rel="alternate" hreflang="en" href="https://obeloworks.com/en/guide/lane-farming/" />
+    <link rel="alternate" hreflang="zh-Hans" href="https://obeloworks.com/zh/guide/lane-farming/" />
+    <link rel="alternate" hreflang="ru" href="https://obeloworks.com/ru/guide/lane-farming/" />
+    <link rel="alternate" hreflang="x-default" href="https://obeloworks.com/guide/lane-farming/" />
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" sizes="16x16 32x32 48x48 256x256" />
+    <link rel="icon" href="/favicon-96.png" type="image/png" sizes="96x96" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script src="../guide/lib/site-lang.f5923724dce1.js"></script>
+    <link rel="stylesheet" href="../guide/lib/tokens.css" />
+    <link rel="stylesheet" href="../guide/lib/desktop.css" />
+    <link rel="stylesheet" href="../guide/lib/intel-ui.css" />
+    <link rel="stylesheet" href="../guide/lib/opgg.css" />
+    <link rel="stylesheet" href="../guide/lib/strategy.css" />
+    <link rel="stylesheet" href="../guide/lib/lane-ui.css" />
+    <link rel="stylesheet" href="../guide/lib/route-guide.css" />
+    <link rel="stylesheet" href="../guide/lib/map-atlas.css" />
+    <link rel="stylesheet" href="../guide/lib/painted.css" />
+    <link rel="stylesheet" href="../guide/guide.css" />
+    <link rel="stylesheet" href="../painted-site.css" />
+    <link rel="stylesheet" href="/site-ui.css" />
+    <script defer src="/site-ui.js"></script>
+    <script src="../ad-policy.js"></script>
+    <link rel="stylesheet" href="/guide/share.css" />
+  </head>
+  <body data-title="article" data-page-title="Deadlock 对线发育攻略 · 什么时候离线打箱子？" data-page-description="推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。" data-page="article">
+    <a class="site-skip" href="#site-main">跳转到正文</a>
+    <aside class="side">
+      <a class="brand" href="/zh/" aria-label="Lookout"><img class="brand-logo" src="/brand/lookout-logo.svg" alt="Lookout" width="406" height="96" /></a>
+      <nav class="menu" aria-label="菜单" data-t-label="menu"><a href="/zh/" class="nav-get"><b data-t="nav.download">下载</b><small data-t="nav.download.sub">免费 · Windows 叠加层</small></a><a href="/zh/guide/"><b data-t="nav.guide">攻略</b><small data-t="nav.guide.sub">魂魄 · 对线 · 野区</small></a><a href="/zh/guide/heroes.html"><b data-t="nav.heroes">英雄</b><small data-t="nav.heroes.sub">梯队 · 物品配装</small></a><a href="/zh/guide/comp.html"><b data-t="nav.comp">阵容分析</b><small data-t="nav.comp.sub">克制关系 · 剩余选择</small></a><a href="/zh/guide/map.html"><b data-t="nav.map">地图</b><small data-t="nav.map.sub">野怪 · 箱子 · 商店位置</small></a><a href="/zh/guide/routes.html"><b data-t="nav.routes">分路路线</b><small data-t="nav.routes.sub">兵线间隙的打野路线</small></a><a href="/zh/help/"><b data-t="nav.help">帮助</b><small data-t="nav.help.sub">安装 · 性能 · 排查</small></a></nav>
+      <div class="side-foot">
+        <a class="side-get" href="https://github.com/inspace9018/lookout-releases/releases/latest/download/Lookout-Setup.exe"><span data-t="side.get">免费下载（Windows）</span><small>Lookout <span data-version>0.1.22</span></small></a>
+        <label class="side-lang"><span class="side-lang-title" id="site-language-label"><span lang="ko">언어</span> / <span lang="en">Language</span> / <span lang="zh">语言</span> / <span lang="ru">Язык</span></span><select data-lang aria-labelledby="site-language-label"><option value="ko" lang="ko">한국어</option><option value="en" lang="en">English</option><option value="zh" selected lang="zh">简体中文</option><option value="ru" lang="ru">Русский</option></select></label>
+        <div class="side-meta"><a href="https://github.com/inspace9018/lookout-releases/issues/new/choose" data-t="side.bug">反馈问题</a><a href="../privacy.html" data-t="side.privacy">隐私</a></div>
+      </div>
+    </aside>
+    <div class="page">
+      <main id="site-main" class="doc-page lo-article"><nav class="doc-breadcrumb" aria-label="Breadcrumb"><a href="/zh/">Lookout</a> / <a href="/zh/guide/">攻略</a></nav><header class="doc-heading"><p class="label">Deadlock · 2026-12-15</p><h1>Deadlock 对线发育攻略 · 什么时候离线打箱子？</h1><p class="doc-lead">推线后能走多远去收箱子？选择己方基地和分路，找出附近的野点，判断何时回防守卫。</p></header><section class="doc-section"><h2>先看下一波兵线</h2><p class="lo-notice">己方兵线越过中点且下一波敌兵还远时，可以先打最近的箱子。对手先推线或己方守卫受到攻击时就回防。双人路要先商量好谁留在线上。</p></section><section class="doc-section"><h2>从己方出发的短路线</h2><p>按地图默认方向选择己方基地。下表的链接会打开经过小型野点的往返路线。也可以将目的地切换为箱子或增益。</p><div class="doc-table"><table class="lo-route-table"><thead><tr><th scope="col">分路</th><th scope="col">下方基地</th><th scope="col">上方基地</th></tr></thead><tbody><tr><th scope="row">左路</th><td><a href="/zh/guide/routes/0-left-small/">小型野点</a></td><td><a href="/zh/guide/routes/1-left-small/">小型野点</a></td></tr><tr><th scope="row">中路</th><td><a href="/zh/guide/routes/0-mid-small/">小型野点</a></td><td><a href="/zh/guide/routes/1-mid-small/">小型野点</a></td></tr><tr><th scope="row">右路</th><td><a href="/zh/guide/routes/0-right-small/">小型野点</a></td><td><a href="/zh/guide/routes/1-right-small/">小型野点</a></td></tr></tbody></table></div></section><section class="doc-section"><h2>首次出现和刷新间隔</h2><p>小型野点在 2:00 首次出现，普通箱子则在 3:00。若在 3:20 打破普通箱子，等待 2:45，下次查看时间就是 6:05。隧道箱子另有计时。</p><p>若在 5:40 清完中型野点，下次刷新是 10:20。仅看到空野点时无法判断清理时间，先回去收下一波兵。</p><a href="/zh/guide/jungle-timers/">野怪刷新时间</a></section><section class="doc-section"><h2>看到图标却找不到野点怎么办？</h2><p>在地图上切换地面和地下，点选野点图标查看楼层。生命值不足时，可以拾取附近的治疗零食再回线。</p><a href="/zh/guide/map.html?layers=camp-small,camp-medium,camp-large,vault,crate,tough,snack&amp;floor=all">箱子和野点地图</a></section><section class="doc-section"><h2>官方更新</h2><a href="https://store.steampowered.com/news/app/1422450/view/680768104678032838">Steam · 2026-11-26</a> · <a href="https://store.steampowered.com/news/app/1422450/view/680768104678033485">Steam · 2026-11-29</a></section><nav class="lo-related" aria-label="相关攻略"><strong>相关攻略</strong><a href="/zh/guide/routes.html">分路路线</a><a href="/zh/guide/heroes.html">英雄出装</a><a href="/zh/guide/jungle-timers/">野怪刷新时间</a></nav></main>
+      <aside class="ad-side" aria-label="广告" data-t-label="ad">
+        <small data-t="ad">广告</small>
+        <div class="ad-slot">
+          <a class="ad-house" href="/zh/"><b data-t="ad.house.title">Lookout 免费叠加层</b><span data-t="ad.house.text">对局中在游戏画面上显示敌方终极技能、野怪刷新和分路路线。</span><em data-t="ad.house.cta">免费下载</em></a>
+          <div id="ad" data-ad="right-rail-1" data-ad-size="300x250"></div>
+        </div>
+        <div class="ad-slot ad-tall"><div data-ad="right-rail-2" data-ad-size="300x600"></div></div>
+      </aside>
+      <footer>
+        <span data-t="foot.note">© 2026 Nexus lab · 玩家自制网站，与 Valve 无关</span>
+        <a href="https://github.com/inspace9018/lookout-releases/issues/new/choose" data-t="side.bug">反馈问题</a>
+        <a href="../privacy.html" data-t="foot.privacy">隐私政策</a>
+      </footer>
+    </div>
+    <script>
+      // The page in the visitor's language (lib/site-lang.js), before the release check below.
+      window.SITE_TEXT?.();
+      // The download buttons always get the newest installer; this writes that release's version and
+      // size next to them. Without an answer the version from the last site build stays.
+      fetch('https://api.github.com/repos/inspace9018/lookout-releases/releases/latest')
+        .then(r => (r.ok ? r.json() : null))
+        .then(r => {
+          const v = r && /^v?(\d+\.\d+\.\d+)$/.exec(r.tag_name || ''),
+            exe = r && (r.assets || []).find(a => a.name === 'Lookout-Setup.exe');
+          if (v) for (const e of document.querySelectorAll('[data-version]')) e.textContent = v[1];
+          if (exe) for (const e of document.querySelectorAll('[data-size]')) e.textContent = Math.round(exe.size / 1048576) + (window.SITE_LANG === 'ru' ? ' МБ' : 'MB');
+        })
+        .catch(() => {});
+    </script>
+  </body>
+</html>

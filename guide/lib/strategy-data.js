@@ -64,7 +64,7 @@ window.STRATEGY = {
   timeline: [
     { t: 0, label: '전선 시작', note: '웨이브 30초마다', labelEn: 'Lanes start', noteEn: 'Wave every 30 sec' },
     { t: 120, label: '소형 캠프', note: '리스폰 1:25', labelEn: 'Small camps', noteEn: 'Respawn 1:25' },
-    { t: 180, label: '상자', note: '3분마다 재생성', labelEn: 'Crates', noteEn: 'Every 3 min' },
+    { t: 180, label: '상자', note: '부순 뒤 2분 45초', labelEn: 'Crates', noteEn: 'Respawn after 2 min 45 sec' },
     { t: 300, label: '중형 캠프 · 기운의 파편', note: '버프는 5분마다', labelEn: 'Medium camps · Power-up', noteEn: 'Buff every 5 min' },
     { t: 480, label: '대형 캠프 · 영혼 슬롯머신', note: '영혼 슬롯머신 리스폰 5분', labelEn: 'Large camps · Sacrifice', noteEn: 'Sacrifice respawn 5 min' },
     { t: 600, label: '영혼 단지', note: '5분마다 · 짝수 분 노랑', labelEn: 'Soul Urn', noteEn: 'Every 5 min · even min Yellow' },
@@ -160,7 +160,7 @@ window.STRATEGY = {
         'A successful Parry gives you time for 2 heavy melees. A miss means a 4.5-sec cooldown.',
         "Start the heavy melee on a Sinner's Sacrifice with 3 lights left (4 for the fast red type) → 4 permanent buffs.",
         'Souls earned in the jungle drop when you die. Spend them as soon as you can afford something.',
-        'When the Rift opens, the losing team gets a resistance bonus, so the further behind you are, the more you should fight.',
+        'The trailing team gets Rift claim speed and Trooper bonuses, full at a 20% net worth deficit. The Nov 30 patch removed the resistance bonus.',
         'Walkers are a stretch before 13~14 min. Take the Mid-Boss first, then head for their base.'
       ],
       chapters: [
@@ -180,7 +180,7 @@ window.STRATEGY = {
         '방어(패링)에 성공하면 강한 근거리 공격 2번을 넣을 시간이 생깁니다. 실패하면 4.5초 쿨.',
         '영혼 슬롯머신은 불빛이 3개 남았을 때 강한 근거리 공격 시작(빠른 빨간 타입은 4개) → 영구 버프 4개.',
         '정글에서 번 영혼은 죽으면 떨어뜨립니다. 살 돈이 되면 바로 쓰세요.',
-        '균열이 열리면 지는 팀이 저항 보너스를 받으니 뒤처질수록 꼭 싸우세요.',
+        '뒤처진 팀은 균열 점령 속도와 트루퍼 수 보너스를 받으며 순자산 격차 20%에서 최대입니다. 11월 30일부터 저항 보너스는 없습니다.',
         '워커는 13~14분 전엔 무리. 중앙 보스를 먼저 잡고 본진으로.'
       ]
     },
@@ -421,7 +421,7 @@ window.STRATEGY = {
         'Crates give Souls 60% of the time when broken, Golden Statues a permanent stat 50% of the time. Their spots are fixed, so learn them and fit them into your route.',
         "Priority is lane → jungle camps → crates. When it's safe, take the enemy jungle first. Your Souls go up and theirs go down.",
         'The Soul Urn gives Souls to whoever delivers it, and allies who collect the dropped orbs share them. The Urn and Rift give the losing team a bonus, so a carry should check the map first rather than always carrying the Urn.',
-        'Walker Souls are split into a share for heroes nearby and a share for the whole team (40/60 when the video was made, 25/75 after the September patch). If you can break it alone, it is often worth it even if you die, but after 15~20 min it may cost you the Mid-Boss.'
+        'Walker Souls are split into a share for heroes nearby and a share for the whole team (40/60 as of the Nov 29 patch). If you can break it alone, it is often worth it even if you die, but after 15~20 min it may cost you the Mid-Boss.'
       ],
       chapters: [
         ['0:42', '영혼이란', 'What Souls are'],
@@ -441,7 +441,7 @@ window.STRATEGY = {
         '상자는 부수면 60% 확률로 영혼, 황금 조각상은 부수면 50% 확률로 영구 능력치. 위치가 고정이라 외워서 동선에 넣습니다.',
         '우선순위는 전선 → 정글 캠프 → 상자. 안전하면 상대 정글을 먼저 뺏으세요. 내 영혼이 늘고 상대 몫은 줄어듭니다.',
         '영혼 단지는 배달한 사람이 영혼을 받고, 떨어진 구슬을 아군이 챙기면 나눠 갖습니다. 단지와 균열은 지는 팀에 보정이 붙으니, 캐리는 무조건 들기보다 맵 상황을 먼저 봅니다.',
-        '워커 영혼은 근처 영웅 몫과 팀 전원 몫으로 나뉩니다(영상 당시 40/60, 9월 패치 후 25/75). 혼자 깰 수 있으면 죽어도 이득인 경우가 많지만 15~20분 뒤엔 중앙 보스를 내줄 수 있습니다.'
+        '워커 영혼은 근처 영웅 몫과 팀 전원 몫으로 나뉩니다(11월 29일 패치 기준 40/60). 혼자 깰 수 있으면 죽어도 이득인 경우가 많지만 15~20분 뒤엔 중앙 보스를 내줄 수 있습니다.'
       ]
     },
     {

@@ -1,6 +1,8 @@
 'use strict';
 // Dashboard 공략 (guide) and 추천 빌드 (statistical builds) pages.
 // Content data: ui/strategy-data.js; build styles: ui/hero-archetypes.js.
+// Economy changes: Steam Halloween 2026, gid 1847920302240420 in patch-translations.json.
+// Haunt/crate unit values match ui/soul-values.js; unverified camp totals are omitted.
 (() => {
   const esc = s =>
     String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
@@ -299,7 +301,7 @@ ${structuresFigure()}
 <h4>시간대별 흐름</h4>
 <table class="sg-table steps"><tbody>
 <tr><td>초반 0~10분</td><td><b>라인전과 파밍.</b> 웨이브를 놓치지 않고, 웨이브 사이에 가까운 정글·상자를 먹습니다. 6분 무렵 순자산 3,800에서 궁극기가 열리면서 첫 싸움들이 납니다. 목표는 상대 <b>가디언</b>을 먼저 깨는 것.</td></tr>
-<tr><td>중반 10~25분</td><td><b>맵 이벤트 싸움.</b> 10분 영혼 단지, 11:20~13:20 첫 균열이 열리고, 처음부터 있던 중앙 보스(처치 후 7분 → 6분 → 5분마다 부활)를 두고 싸웁니다. 중앙 보스를 잡으면 소생의 보석: 수정을 강한 근거리 공격으로 치면 최대 3명이 3분 안에 한 번, 죽은 자리에서 3초 뒤 체력 가득 부활. 이벤트 30초 전에 전선을 밀어 두고 모이는 팀이 이깁니다. 한타를 이기면 바로 <b>워커</b>로.</td></tr>
+<tr><td>중반 10~25분</td><td><b>맵 이벤트 싸움.</b> 10분 영혼 단지, 11:20~13:20 첫 균열이 열리고, 처음부터 있던 중앙 보스(처치 후 7분 → 6분 → 5분마다 부활)를 두고 싸웁니다. 중앙 보스를 잡으면 소생의 보석: 6.5초 뒤 떨어지는 수정 3개를 각각 강한 근거리 공격으로 깨면 깬 팀에 소생의 보석 1개씩. 보석 1개당 한 명이 3분 안에 한 번, 죽은 자리에서 3초 뒤 체력 가득 부활. 이벤트 30초 전에 전선을 밀어 두고 모이는 팀이 이깁니다. 한타를 이기면 바로 <b>워커</b>로.</td></tr>
 <tr><td>후반 25분~</td><td><b>기지 공략.</b> 기지 가디언 한 쌍을 깨면 성지를 칠 수 있고, 성지 2개를 깨면 패트런을 칠 수 있습니다. 부활 시간이 길어져 한타 한 번 지면 기지까지 밀립니다. 혼자 죽지 않는 것이 가장 중요합니다.</td></tr>
 </tbody></table>
 <h4>패트런 2단계</h4>
@@ -315,7 +317,7 @@ ${fig(carryFigure(), `개념도 · 영웅 분류와 운영 출처 ${yt('mGn4T4B4
 <ul class="sg-list">
 <li><b>모든 전선을 비우지 않기.</b> 싸우러 모일 때도 각 전선 웨이브는 상대 쪽으로 밀어 둡니다. 비운 전선의 구조물은 트루퍼만으로도 깎입니다.</li>
 <li><b>킬보다 구조물.</b> 한타를 이겼는데 아무것도 안 부수면 상대는 부활해서 그대로입니다. 이긴 직후 가장 가까운 가디언·워커·보스로.</li>
-<li><b>지고 있으면 영혼으로 버티기.</b> 지는 팀은 영혼을 최대 26% 더 받으니(<a href="#sg-rules">영혼 규칙</a> 6번), 무리한 싸움보다 파밍과 수비가 낫습니다.</li>
+<li><b>지고 있으면 영혼으로 버티기.</b> 지는 팀은 영웅 이외 대상의 영혼을 최대 약 28.5% 더 받으니(<a href="#sg-rules">영혼 규칙</a> 6번), 무리한 싸움보다 파밍과 수비가 낫습니다.</li>
 <li><b>Tab 점수판</b>으로 누가 가장 잘 컸는지, 적 궁극기가 열렸는지를 보고 싸울지 정합니다. Lookout Tab 패널이 순자산과 적 궁극기 해금을 보여줍니다.</li>
 </ul>`, `<h4>Lane structures</h4>
 <p>Each lane has structures standing in the order below, and you must destroy one before you can hit the next. The number is the Souls your team gets for destroying it. ${wiki('Map', 'Map')} ${wiki('Shrine', 'Shrine')} ${wiki('Patron', 'Patron')}</p>
@@ -324,7 +326,7 @@ ${structuresFigure()}
 <h4>Flow by time</h4>
 <table class="sg-table steps"><tbody>
 <tr><td>Early 0~10 min</td><td><b>Laning and farming.</b> Don't miss waves, and take nearby jungle and crates between waves. Around 6 min the ultimate unlocks at 3,800 net worth and the first fights break out. The goal is to break the enemy <b>Guardian</b> first.</td></tr>
-<tr><td>Mid 10~25 min</td><td><b>Fights over map events.</b> The Soul Urn arrives at 10 min and the first Rift opens at 11:20~13:20, and teams fight over the Mid-Boss, which is there from the start (respawns 7 min → 6 min → 5 min after each kill). Killing the Mid-Boss drops the Rejuvenator: hit its crystal with a heavy melee and up to 3 heroes revive once within 3 min, at full health, 3 sec after dying, where they fell. The team that pushes its lanes and gathers 30 sec before an event wins it. Win the team fight, then go straight to the <b>Walker</b>.</td></tr>
+<tr><td>Mid 10~25 min</td><td><b>Fights over map events.</b> The Soul Urn arrives at 10 min and the first Rift opens at 11:20~13:20, and teams fight over the Mid-Boss, which is there from the start (respawns 7 min → 6 min → 5 min after each kill). Killing the Mid-Boss drops the Rejuvenator: 3 crystals land after 6.5 sec; break each with one heavy melee to grant your team 1 Rejuvenator. Each lets one hero revive once within 3 min, at full health, 3 sec after dying, where they fell. The team that pushes its lanes and gathers 30 sec before an event wins it. Win the team fight, then go straight to the <b>Walker</b>.</td></tr>
 <tr><td>Late 25 min~</td><td><b>Base push.</b> Break the pair of Base Guardians to hit the Shrines, and break both Shrines to hit the Patron. Respawn timers get long, so one lost team fight can push you back to your base. Not dying alone matters most.</td></tr>
 </tbody></table>
 <h4>The Patron's two phases</h4>
@@ -340,7 +342,7 @@ ${fig(carryFigure(), `Concept chart · hero roles and strategy ${yt('mGn4T4B4cdY
 <ul class="sg-list">
 <li><b>Never leave every lane empty.</b> Even when gathering for a fight, push each lane's wave toward the enemy. Structures in an empty lane get worn down by Troopers alone.</li>
 <li><b>Structures over kills.</b> Win a team fight and destroy nothing, and the enemy just respawns as before. Right after a win, go to the nearest Guardian, Walker or boss.</li>
-<li><b>When behind, hold on with Souls.</b> The losing team gets up to 26% more Souls (<a href="#sg-rules">Soul rules</a> no. 6), so farming and defending beat forced fights.</li>
+<li><b>When behind, hold on with Souls.</b> The losing team gets up to about 28.5% more Souls from non-hero sources (<a href="#sg-rules">Soul rules</a> no. 6), so farming and defending beat forced fights.</li>
 <li>Use the <b>Tab scoreboard</b> to see who has grown most and whether enemy ultimates are up, then decide whether to fight. The Lookout Tab panel shows net worth and enemy ultimate unlocks.</li>
 </ul>`)
       },
@@ -400,9 +402,9 @@ ${rankTable()}
 </ul>
 <h4>중앙 보스는 잡는 것보다 가져가는 것</h4>
 <ul class="sg-list">
-<li><b>규칙</b> 처치 후 7분 → 6분 → 5분마다 부활. 소생의 보석은 수정을 강한 근거리 공격으로 깬 팀이 가져가서, 잡은 팀과 가져간 팀이 다를 수 있습니다.</li>
+<li><b>규칙</b> 처치 후 7분 → 6분 → 5분마다 부활. 6.5초 후 구덩이 둘레에 수정 3개가 떨어집니다. 각각 강한 근거리 공격 1회로 깨면 그 팀에 소생의 보석 1개, 깬 플레이어에게 영혼 500 + 분당 9와 완전 회복을 줍니다. 양 팀이 수정을 나눠 가질 수 있습니다.</li>
 <li><b>최상위의 사용법</b> 첫 보스 18:18(하위 27:18, 9분 빠름). 보석을 상대가 가로챈 비율 16.1%(하위 8.3%), 보스를 끝까지 다툽니다. 보석을 가져간 팀은 3분 안에 구조물을 하나 이상 부순 경우가 ${D().ranks.bossNext.pct[0]}%, 승률 ${D().ranks.bossNext.win[0]}%.</li>
-<li><b>그래서</b> 보스 체력이 낮아지면 딜보다 수정 앞 자리싸움. 보석을 가져왔으면 바로 가장 가까운 워커·기지 가디언으로.</li>
+<li><b>그래서</b> 보스 체력이 낮아지면 구덩이 둘레의 수정 3개를 확보할 자리싸움. 보석을 가져왔으면 바로 가장 가까운 워커·기지 가디언으로.</li>
 </ul>
 <h4>집라인은 밀어 둔 만큼만 탄다</h4>
 <ul class="sg-list">
@@ -410,7 +412,7 @@ ${rankTable()}
 <li><b>그래서</b> 웨이브를 밀어 둔 상태가 곧 집라인이 길어진 상태. 고수가 한타에 제때 오는 건 무빙이 빨라서라기보다 <b>전선을 먼저 밀어 두고 출발하기</b> 때문입니다.${dc(176674, '유입들이 왜 자꾸 무빙 타령하는지')} 가속은 6분에 한 번이라 영혼 단지(5분 주기)·중앙 보스 합류용으로 아끼고, 적 근처에서는 막 올라타지 않기.</li>
 </ul>
 <h4>앞서면 얼마나 이기나</h4>
-<p>15분에 팀 순자산이 ${D().ranks.lead.map(x => `${x.gap} 앞서면 승률 약 ${x.win}%`).join(', ')}. 랭크와 상관없이 비슷합니다. 거꾸로 8k 넘게 뒤져도 6판 중 1판은 뒤집힙니다. 지는 팀은 영혼을 최대 26% 더 받고(<a href="#sg-rules">영혼 규칙</a> 6번) 앞선 팀은 부활이 길어지니, 뒤질 땐 무리한 싸움보다 파밍·수비로 버티다 보스·워커 한 번을 노리기.</p>`, `<p>Deadlock's rules change over time. Structure resistance drops, respawn timers grow and waves come faster. The better the player, the more they move with these changes. Below, <b>top ranks</b> (rank 11, about the top 2% of ranked games) are compared with <b>low ranks</b> (ranks 1~3) in recent normal games. Public data has no tournament games, so top ranks, where most pros play, stand in for them.${src('https://api.deadlock-api.com/docs', 'deadlock-api', `deadlock-api.com · normal match data (checked ${D().ranks.checked}, top ${n(D().ranks.games.top)} games · low ${n(D().ranks.games.low)} games)`)}</p>
+<p>15분에 팀 순자산이 ${D().ranks.lead.map(x => `${x.gap} 앞서면 승률 약 ${x.win}%`).join(', ')}. 랭크와 상관없이 비슷합니다. 거꾸로 8k 넘게 뒤져도 6판 중 1판은 뒤집힙니다. 지는 팀은 영웅 이외 대상의 영혼을 최대 약 28.5% 더 받고(<a href="#sg-rules">영혼 규칙</a> 6번) 앞선 팀은 부활이 길어지니, 뒤질 땐 무리한 싸움보다 파밍·수비로 버티다 보스·워커 한 번을 노리기.</p>`, `<p>Deadlock's rules change over time. Structure resistance drops, respawn timers grow and waves come faster. The better the player, the more they move with these changes. Below, <b>top ranks</b> (rank 11, about the top 2% of ranked games) are compared with <b>low ranks</b> (ranks 1~3) in recent normal games. Public data has no tournament games, so top ranks, where most pros play, stand in for them.${src('https://api.deadlock-api.com/docs', 'deadlock-api', `deadlock-api.com · normal match data (checked ${D().ranks.checked}, top ${n(D().ranks.games.top)} games · low ${n(D().ranks.games.low)} games)`)}</p>
 ${rankTable()}
 <h4>Structures get weaker over time</h4>
 <ul class="sg-list">
@@ -432,9 +434,9 @@ ${rankTable()}
 </ul>
 <h4>The Mid-Boss is about taking, not killing</h4>
 <ul class="sg-list">
-<li><b>Rule</b> Respawns 7 min → 6 min → 5 min after each kill. The Rejuvenator goes to the team that breaks its crystal with a heavy melee, so the team that killed the boss and the team that takes it can differ.</li>
+<li><b>Rule</b> Respawns 7 min → 6 min → 5 min after each kill. 3 crystals land around the pit after 6.5 sec. Each breaks in 1 heavy melee, granting that team 1 Rejuvenator and the breaker 500 Souls + 9 per min and a full heal. The teams can split the crystals.</li>
 <li><b>How top players use it</b> First boss at 18:18 (low ranks 27:18, 9 min earlier). The other team steals the Rejuvenator 16.1% of the time (low ranks 8.3%): they contest the boss to the end. The team that takes the Rejuvenator destroys at least one structure within 3 min in ${D().ranks.bossNext.pct[0]}% of games, with a ${D().ranks.bossNext.win[0]}% win rate.</li>
-<li><b>So</b> when the boss gets low, fight for position in front of the crystal rather than for damage. Once you have the Rejuvenator, go straight to the nearest Walker or Base Guardian.</li>
+<li><b>So</b> when the boss gets low, position around the pit to secure the 3 crystals. Once you have the Rejuvenator, go straight to the nearest Walker or Base Guardian.</li>
 </ul>
 <h4>You ride the Zipline only as far as you pushed</h4>
 <ul class="sg-list">
@@ -442,7 +444,7 @@ ${rankTable()}
 <li><b>So</b> a pushed wave is a longer Zipline. Top players reach team fights on time not because their movement is faster, but because <b>they push the lane first and then leave</b>.${dc(176674, '유입들이 왜 자꾸 무빙 타령하는지', 'Why newcomers keep blaming movement')} The boost comes once every 6 min, so save it for joining the Soul Urn (5-min cycle) or Mid-Boss, and don't hop on carelessly near enemies.</li>
 </ul>
 <h4>How often does a lead win</h4>
-<p>At 15 min, a team net worth lead of ${D().ranks.lead.map(x => `${x.gapEn || x.gap} wins about ${x.win}%`).join(', ')}. This holds across ranks. Then again, even 8k+ behind, 1 game in 6 turns around. The losing team gets up to 26% more Souls (<a href="#sg-rules">Soul rules</a> no. 6) and the leading team respawns slower, so when behind, hold on by farming and defending, then go for one boss or Walker.</p>`)
+<p>At 15 min, a team net worth lead of ${D().ranks.lead.map(x => `${x.gapEn || x.gap} wins about ${x.win}%`).join(', ')}. This holds across ranks. Then again, even 8k+ behind, 1 game in 6 turns around. The losing team gets up to about 28.5% more Souls from non-hero sources (<a href="#sg-rules">Soul rules</a> no. 6) and the leading team respawns slower, so when behind, hold on by farming and defending, then go for one boss or Walker.</p>`)
       },
       {
         id: 'rules',
@@ -475,7 +477,7 @@ ${callout('note', '위키 문서끼리 다른 부분', `${wiki('Trooper', 'Troop
 <h4>5. 정글·상자·영혼 슬롯머신 영혼은 "미확보"</h4>
 <p>이 영혼은 초당 (보유량의 0.5% + 1.6)씩 확보로 바뀝니다. 예: 10분에 1,000을 들고 있으면 초당 약 7.9씩. 죽을 때 미확보 영혼이 50 + 분당 5 이상 남아 있으면 영혼 가방으로 떨어지고(3분 유지), 누구나 강한 근거리 공격으로 주울 수 있습니다. 그보다 적으면 사라집니다. ${wiki('Unsecured', '출처')}</p>
 <h4>6. 지는 팀 보정</h4>
-<p>팀 순자산이 뒤지면 트루퍼·정글·영혼 슬롯머신·오브젝트 영혼을 최대 26% 더 받습니다(차이 20%에서 최대, 처음 3k 차이는 무시). 팀 평균보다 강한 적을 잡으면 처치 보상이 최대 +126.8%. ${wiki('Comeback', '출처')}</p>`, `<p>In Deadlock, Trooper (creep) Souls are split <b>by who was nearby rather than by who landed the last hit</b>. Unlike League of Legends, a missed last hit does not leave you with 0.</p>
+<p>팀 순자산이 뒤지면 트루퍼·정글·영혼 슬롯머신·오브젝트 영혼을 최대 약 28.5% 더 받습니다(차이 20%에서 최대, 처음 3k 차이는 무시). 부유한 적 처치 시 추가 보상이 있으며 11월 26일 역전 영혼이 약 5% 감소했습니다. ${wiki('Comeback', '출처')}</p>`, `<p>In Deadlock, Trooper (creep) Souls are split <b>by who was nearby rather than by who landed the last hit</b>. Unlike League of Legends, a missed last hit does not leave you with 0.</p>
 ${fig(orbFigure(), `How one Trooper's Souls are split · ${wiki('Souls#Soul_Orbs', 'deadlock.wiki/Souls')} (ground · floating 50:50 since the 2026-06-30 patch)`)}
 <h4>1. Being nearby is enough to get a share</h4>
 <p>When a Trooper dies, every allied hero within <b>45m of the broken orb</b> or <b>30m of the hero who killed it</b> gets a share. Whether you, an allied Trooper or a tower landed the last hit, you get Souls as long as you are nearby.</p>
@@ -494,7 +496,7 @@ ${callout('note', 'Where the wiki pages disagree', `The ${wiki('Trooper', 'Troop
 <h4>5. Souls from the jungle, crates and Sinner's Sacrifice are "unsecured"</h4>
 <p>These Souls turn secured at (0.5% of the amount held + 1.6) per sec. Example: holding 1,000 at 10 min, about 7.9 per sec. If at death you still hold 50 + 5 per min or more unsecured Souls, they drop as a soul bag (lasts 3 min) that anyone can pick up with a heavy melee. Less than that, and they vanish. ${wiki('Unsecured', 'Source')}</p>
 <h4>6. Losing-team bonus</h4>
-<p>When your team is behind in net worth, you get up to 26% more Souls from Troopers, the jungle, Sinner's Sacrifice and objectives (max at a 20% gap; the first 3k of the gap is ignored). Killing an enemy stronger than their team average pays up to +126.8%. ${wiki('Comeback', 'Source')}</p>`)
+<p>When your team is behind in net worth, you get up to about 28.5% more Souls from Troopers, the jungle, Sinner's Sacrifice and objectives (max at a 20% gap; the first 3k of the gap is ignored). Kills on richer enemies grant extra bounty; the Nov 26 patch reduced comeback Souls by about 5%. ${wiki('Comeback', 'Source')}</p>`)
       },
       {
         id: 'diagnose',
@@ -527,7 +529,7 @@ ${D()
 <div><b>④ 웨이브 사이에 놀고 있다</b><p>웨이브를 밀고 다음 웨이브까지 15~20초가 빕니다. 상위 랭크는 이 시간에 정글·상자로 15분까지 1,000 이상을 더 법니다.</p><p class="fix">해결: 밀자마자 가장 가까운 캠프 1곳·상자 몇 개. 다음 웨이브 전에 복귀. ${yt('IDxXf-URcXU', '21:09', 'Shotty 21:09')}</p></div>
 <div><b>⑤ 미확보 영혼을 들고 죽는다</b><p>정글을 돌고 바로 싸우다 죽으면 그 영혼이 떨어집니다. 레벨 진행도도 깎입니다.</p><p class="fix">해결: 정글 직후엔 교전 피하고, 살 게 있으면 바로 구매.</p></div>
 <div><b>⑥ 영혼 슬롯머신을 그냥 친다</b><p>영혼 슬롯머신은 8분부터, 310 + 분당 3.35. 불빛이 모두 켜진 순간 강한 근거리 공격으로 맞히면 영구 능력치 4개.</p><p class="fix">해결: 불빛 3개 남았을 때 강한 근거리 공격 시작(빠른 빨간 타입은 4개). 한 번 칠 때마다 80 반격 피해. ${yt('7L-j1mjASk0', '10:12', 'Deathy 10:12')}</p></div>
-<div><b>⑦ 죽는 횟수가 많다</b><p>죽으면 부활 시간 + 이동 시간 동안 웨이브 2~3개가 날아갑니다. 상대 팀 평균보다 순자산이 15% 이상 많으면 부활이 6초(10분)~22초(25분) 더 깁니다.</p><p class="fix">해결: 적 3명 이상이 안 보이면 중앙선을 넘지 않기. 체력이 낮으면 메딕 트루퍼(깃발 든 트루퍼) 옆에서 회복.</p></div>
+<div><b>⑦ 죽는 횟수가 많다</b><p>죽으면 부활 시간 + 이동 시간 동안 웨이브 2~3개가 날아갑니다. 상대 팀 평균보다 순자산이 많을수록 부활이 늦어집니다. 평균 초과 0~20% 구간에서 가산이 커지며, 10분부터 적용되어 25분에 시간 기준 최대치에 도달합니다.</p><p class="fix">해결: 적 3명 이상이 안 보이면 중앙선을 넘지 않기. 체력이 낮으면 메딕 트루퍼(깃발 든 트루퍼) 옆에서 회복.</p></div>
 </div>
 <p class="sg-example"><b>예시</b> 10분에 내 순자산이 ${k(at10 - 2000)}라면 하위 평균(약 ${k(at10)})보다 2k 뒤집니다. 9~10분 웨이브 4개(${n(at9 * 4)})를 통째로 놓친 것과 같습니다. 다음 5분은 ①·④만 지켜도 따라잡습니다.</p>`, `<p>If "no matter how much I farm, my Souls don't add up", check the numbers first. Below is the average net worth by minute in normal games over the last 30 days. Net worth is the number under each portrait in the top bar during a match (e.g. 6.2k), and Lookout reads it automatically.</p>
 ${fig(worthFigure(mark), `Net worth baseline · deadlock-api.com analysis (last 30 days)${mark ? ' · the red dot is your current match' : ''}`)}
@@ -548,7 +550,7 @@ ${D()
 <div><b>④ You idle between waves</b><p>After you push a wave, there are 15~20 empty sec before the next one. High ranks spend this time on jungle and crates and earn 1,000+ more by 15 min.</p><p class="fix">Fix: right after pushing, take the nearest camp and a few crates. Be back before the next wave. ${yt('IDxXf-URcXU', '21:09', 'Shotty 21:09')}</p></div>
 <div><b>⑤ You die holding unsecured Souls</b><p>Clear the jungle and die in a fight right after, and those Souls drop. Your level progress drops too.</p><p class="fix">Fix: avoid fights right after jungling, and buy at once if there is something to buy.</p></div>
 <div><b>⑥ You hit the Sinner's Sacrifice carelessly</b><p>Sinner's Sacrifice from 8 min, 310 + 3.35 per min. Land a heavy melee the moment all its lights are on for 4 permanent stats.</p><p class="fix">Fix: start the heavy melee with 3 lights left (4 for the fast red type). Every hit deals 80 damage back to you. ${yt('7L-j1mjASk0', '10:12', 'Deathy 10:12')}</p></div>
-<div><b>⑦ You die too often</b><p>A death costs 2~3 waves over respawn + travel time. With 15% or more net worth than the enemy team average, respawn takes 6 sec (10 min)~22 sec (25 min) longer.</p><p class="fix">Fix: don't cross the middle line when 3 or more enemies are missing. When low, heal next to a Medic Trooper (the Trooper carrying a flag).</p></div>
+<div><b>⑦ You die too often</b><p>A death costs 2~3 waves over respawn + travel time. Extra respawn time ramps from 0% to 20% richer than the enemy team average, starts at 10 min and reaches its full time scaling at 25 min.</p><p class="fix">Fix: don't cross the middle line when 3 or more enemies are missing. When low, heal next to a Medic Trooper (the Trooper carrying a flag).</p></div>
 </div>
 <p class="sg-example"><b>Example</b> If your net worth at 10 min is ${k(at10 - 2000)}, you are 2k behind the low-rank average (about ${k(at10)}). That is like missing 4 whole waves (${n(at9 * 4)}) at 9~10 min. Keep just ① and ④ for the next 5 min and you catch up.</p>`)
       },
@@ -567,22 +569,22 @@ ${D()
         body: L(`${fig(timelineFigure(), '생성 시각 · 출처 deadlock.wiki Denizens·Crate·Soul Urn, Deathy·Ghoul 영상 (2026-10)')}
 <table class="sg-table steps"><tbody>
 <tr><td>0:00~2:00</td><td>라인전. 공중 구슬과 막타 연습 시간. 1:30 웨이브를 먼저 밀어 두면 2:00 소형 캠프를 먼저 먹습니다.</td></tr>
-<tr><td>2:00</td><td>소형 캠프 등장(리스폰 1:25). 3마리 합 약 123 + 분당 1.32. 웨이브를 민 직후에만.</td></tr>
-<tr><td>2:30~3:00</td><td>2:30 웨이브를 밀었으면 3:00 상자를 털기(3분마다 재생성, 60% 확률로 23 + 분당 2). 둘 중 한 명은 전선 받기.</td></tr>
-<tr><td>4:30~5:00</td><td>4:30 웨이브가 5:00 기운의 파편(강한 근거리 공격으로 획득, 5분마다)을 정합니다. 중형 캠프도 5:00(리스폰 4:50).</td></tr>
+<tr><td>2:00</td><td>소형 캠프 등장(리스폰 1:25). 소형 3마리, 1기 기본 43 (분당 기본값의 1.5% 증가, 1기당 내림). 웨이브를 민 직후에만.</td></tr>
+<tr><td>2:30~3:00</td><td>2:30 웨이브를 밀었으면 3:00 상자를 털기(2분 45초 뒤 재생성, 60% 확률로 18 + 분당 2). 둘 중 한 명은 전선 받기.</td></tr>
+<tr><td>4:30~5:00</td><td>4:30 웨이브가 5:00 기운의 파편(강한 근거리 공격으로 획득, 5분마다)을 정합니다. 중형 캠프도 5:00(리스폰 4:40).</td></tr>
 <tr><td>7:30~8:00</td><td>대형 캠프·영혼 슬롯머신 8:00. 이기는 쪽은 상대 쪽 영혼 슬롯머신까지, 지는 쪽은 전선 옆 영혼 슬롯머신만.</td></tr>
 <tr><td>9:00~10:00</td><td>궁극기를 아껴 두기. 10:00 영혼 단지(250 + 분당 70, 10분이면 950)와 버프 싸움.</td></tr>
-<tr><td>11:20~13:20</td><td>균열 첫 열림(10~12분에 다리 위 예고 효과). 지는 팀은 저항 보너스를 받으니 뒤처질수록 싸울 가치가 큽니다.</td></tr>
+<tr><td>11:20~13:20</td><td>균열 첫 열림(10~12분에 다리 위 예고 효과). 뒤처진 팀은 점령 속도와 트루퍼 수 보너스를 받으며 순자산 격차 20%에서 최대가 됩니다. 저항 보너스는 없습니다.</td></tr>
 </tbody></table>
 ${fig(loopFigure(), '웨이브 사이 루프 · 출처 Shotty·Ghoul 파밍 영상')}`, `${fig(timelineFigure(), 'Spawn times · source deadlock.wiki Denizens·Crate·Soul Urn, Deathy·Ghoul videos (2026-10)')}
 <table class="sg-table steps"><tbody>
 <tr><td>0:00~2:00</td><td>Laning. Time to practice floating orbs and last hits. Push the 1:30 wave first and you get the 2:00 small camp first.</td></tr>
-<tr><td>2:00</td><td>Small camps appear (respawn 1:25). About 123 + 1.32 per min for all 3 units. Only right after pushing the wave.</td></tr>
-<tr><td>2:30~3:00</td><td>If you pushed the 2:30 wave, break the 3:00 crates (respawn every 3 min, 60% chance of 23 + 2 per min). One of the two holds the lane.</td></tr>
-<tr><td>4:30~5:00</td><td>The 4:30 wave decides the 5:00 Power-up (claimed with a heavy melee, every 5 min). Medium camps also spawn at 5:00 (respawn 4:50).</td></tr>
+<tr><td>2:00</td><td>Small camps appear (respawn 1:25). 3 small creeps, base 43 each (+1.5% of base per min, floor per unit). Only right after pushing the wave.</td></tr>
+<tr><td>2:30~3:00</td><td>If you pushed the 2:30 wave, break the 3:00 crates (respawn after 2 min 45 sec, 60% chance of 18 + 2 per min). One of the two holds the lane.</td></tr>
+<tr><td>4:30~5:00</td><td>The 4:30 wave decides the 5:00 Power-up (claimed with a heavy melee, every 5 min). Medium camps also spawn at 5:00 (respawn 4:40).</td></tr>
 <tr><td>7:30~8:00</td><td>Large camps · Sinner's Sacrifice at 8:00. The winning side goes for the enemy-side Sacrifice too; the losing side takes only the one beside its lane.</td></tr>
 <tr><td>9:00~10:00</td><td>Save your ultimate. Fight over the 10:00 Soul Urn (250 + 70 per min, 950 at 10 min) and the buff.</td></tr>
-<tr><td>11:20~13:20</td><td>The Rift opens for the first time (a warning effect on the bridge at 10~12 min). The losing team gets a resistance bonus, so the further behind you are, the more the fight is worth.</td></tr>
+<tr><td>11:20~13:20</td><td>The Rift opens for the first time (a warning effect on the bridge at 10~12 min). The trailing team gets claim speed and Trooper bonuses, full at a 20% net worth deficit. There is no resistance bonus.</td></tr>
 </tbody></table>
 ${fig(loopFigure(), 'The loop between waves · source Shotty·Ghoul farming videos')}`)
       },
@@ -654,12 +656,12 @@ ${fig(loopFigure(), 'The loop between waves · source Shotty·Ghoul farming vide
         short: L('파밍 순서·영혼 슬롯머신·동선', "Farming order · Sinner's Sacrifice · routes"),
         body: L(`<p>정글 캠프 51곳·상자·황금 조각상·영혼 슬롯머신 자리는 <button class="sg-link" data-page="atlas">전체 지도</button>에서 종류별로 켜고 확대해 볼 수 있습니다. 경기 중 리스폰 타이머는 Lookout 미니맵 오버레이가 띄웁니다.</p>
 <table class="sg-table"><thead><tr><th>대상</th><th>첫 생성</th><th>리스폰</th><th>값</th></tr></thead><tbody>
-<tr><td>소형 캠프</td><td>2:00</td><td>1:25</td><td>3마리 합 123 + 분당 1.32</td></tr>
-<tr><td>중형 캠프</td><td>5:00</td><td>4:50</td><td>1단계 41 · 2단계 68 섞임 (구성 6가지)</td></tr>
-<tr><td>대형 캠프</td><td>8:00</td><td>5:35</td><td>290~543 (구성에 따라)</td></tr>
+<tr><td>소형 캠프</td><td>2:00</td><td>1:25</td><td>소형 3마리 × 1기 영혼 (기본 43, 분당 기본값의 1.5% 증가, 1기당 내림)</td></tr>
+<tr><td>중형 캠프</td><td>5:00</td><td>4:40</td><td>1단계 기본 43 · 2단계 기본 85 혼합 (분당 기본값의 1.5% 증가, 1기당 내림)</td></tr>
+<tr><td>대형 캠프</td><td>8:00</td><td>5:20</td><td>대형 1기 기본 189, 분당 기본값의 1.5% 증가 (1기당 내림) · 캠프 합계는 구성별</td></tr>
 <tr><td>영혼 슬롯머신</td><td>8:00</td><td>5:00</td><td>310 + 분당 3.35, 강한 근거리 공격 4번 / 약한 근거리 공격 8번</td></tr>
-<tr><td>상자</td><td>3:00<sup>*</sup></td><td>3:00<sup>*</sup></td><td>60% 확률로 23 + 분당 2</td></tr>
-<tr><td>튼튼한 상자</td><td>—</td><td>—</td><td>강한 근거리 공격으로만, 100% 46 + 분당 4</td></tr>
+<tr><td>상자</td><td>3:00<sup>*</sup></td><td>2:45<sup>*</sup></td><td>60% 확률로 18 + 분당 2</td></tr>
+<tr><td>튼튼한 상자</td><td>—</td><td>—</td><td>강한 근거리 공격으로만, 100% 36 + 분당 4</td></tr>
 <tr><td>황금 조각상</td><td>3:00</td><td>부순 뒤 3:00</td><td>부수면 50% 확률로 영구 능력치 (9월 패치로 저항·사거리·이동 속도 추가)</td></tr>
 </tbody></table>
 <p class="note">* 터널 상자는 5:00부터 5분마다. 종탑·안개 광장 상자는 5:00, 타임스퀘어 아래 방은 10:00에 처음 생깁니다.</p>
@@ -675,18 +677,18 @@ ${fig(farmOrderFigure(), `출처 ${yt('mGn4T4B4cdY', '2:46', '네크로 2:46')} 
 <li><b>위치는 외워 두기</b>(<button class="sg-link" data-page="atlas">전체 지도</button>에서 영혼 슬롯머신만 켜 보기).${wiki("Sinner%27s_Sacrifice", "deadlock.wiki")} 두 진영이 거의 대칭. 한 자리에 2~3대 모인 곳이 영혼이 가장 많습니다. 영상 속 "2층 건물 쌍 슬롯머신"은 9월 패치 전 위치.</li>
 <li><b>종탑</b>(Hidden King 쪽): 3대. 때리거나 주변을 부수면 종이 울려 모든 플레이어가 듣습니다. <b>안개 광장</b>(Archmother 쪽): 2곳이 몰려 있고, 안개가 시야·소리를 가리는 대신 활력을 조금씩 깎습니다.</li>
 <li><b>옆에 몹이 붙은 자리는 몹까지 다 잡아야</b> 다시 생깁니다. 영혼 슬롯머신만 치고 떠나면 그 자리는 리스폰되지 않음(${yt('mGn4T4B4cdY', '5:33', '네크로 5:33')}).</li>
-<li>칠 때마다 반격 피해(1대 합 320~640). 400을 깎으면 잭팟 모드: 불이 모두 켜졌을 때 치면 잭팟. 강한 근거리 공격이면 영구 능력치 4개, 약한 근거리 공격이면 1개. 잭팟 모드 중엔 반격 없음.</li>
+<li>칠 때마다 반격 피해 80 + 최대 체력의 1%. 400을 깎으면 잭팟 모드: 불이 모두 켜졌을 때 치면 잭팟. 강한 근거리 공격이면 영구 능력치 4개, 약한 근거리 공격이면 1개. 잭팟 모드 중엔 반격 없음.</li>
 </ul>
 <h4>앞설 때 정글 동선</h4>
 ${fig(invadeFigure(), `출처 ${yt('mGn4T4B4cdY', '7:44', '네크로 7:44')} · ${yt('xGM5mk98axI', '2:38', 'NightMare 2:38')}`)}
 <ul class="sg-list"><li>사이드에서 이기고 있으면 <b>상대 정글 먼저, 돌아오면서 아군 정글</b>. 내 영혼이 늘고 상대 몫이 줄어 격차가 크게 벌어집니다. 반대로 하면 파밍이 끝날 때 가장 위험한 곳에 서 있게 됨.</li></ul>`, `<p>All 51 jungle camps, crates, Golden Statues and Sinner's Sacrifice spots can be shown by type and zoomed on the <button class="sg-link" data-page="atlas">Full map</button>. During a match, the Lookout minimap overlay shows respawn timers.</p>
 <table class="sg-table"><thead><tr><th>Target</th><th>First spawn</th><th>Respawn</th><th>Value</th></tr></thead><tbody>
-<tr><td>Small camp</td><td>2:00</td><td>1:25</td><td>123 + 1.32 per min for all 3 units</td></tr>
-<tr><td>Medium camp</td><td>5:00</td><td>4:50</td><td>Tier 1 41 · tier 2 68 mixed (6 layouts)</td></tr>
-<tr><td>Large camp</td><td>8:00</td><td>5:35</td><td>290~543 (by layout)</td></tr>
+<tr><td>Small camp</td><td>2:00</td><td>1:25</td><td>3 × small creep souls (base 43, +1.5% of base per min, floor per unit)</td></tr>
+<tr><td>Medium camp</td><td>5:00</td><td>4:40</td><td>Tier 1 base 43 · tier 2 base 85 mixed (+1.5% of base per min, floor per unit)</td></tr>
+<tr><td>Large camp</td><td>8:00</td><td>5:20</td><td>Large creep base 189, +1.5% of base per min (floor per unit) · camp total varies</td></tr>
 <tr><td>Sinner's Sacrifice</td><td>8:00</td><td>5:00</td><td>310 + 3.35 per min, 4 heavy melees / 8 light melees</td></tr>
-<tr><td>Crate</td><td>3:00<sup>*</sup></td><td>3:00<sup>*</sup></td><td>60% chance of 23 + 2 per min</td></tr>
-<tr><td>Tough crate</td><td>—</td><td>—</td><td>Heavy melee only, 100% 46 + 4 per min</td></tr>
+<tr><td>Crate</td><td>3:00<sup>*</sup></td><td>2:45<sup>*</sup></td><td>60% chance of 18 + 2 per min</td></tr>
+<tr><td>Tough crate</td><td>—</td><td>—</td><td>Heavy melee only, 100% 36 + 4 per min</td></tr>
 <tr><td>Golden Statue</td><td>3:00</td><td>3:00 after breaking</td><td>50% chance of a permanent stat when broken (the September patch added resistance · range · move speed)</td></tr>
 </tbody></table>
 <p class="note">* Tunnel crates every 5 min from 5:00. Crates in the Bell Tower and the fog plaza first spawn at 5:00, and in the room under Times Square at 10:00.</p>
@@ -702,7 +704,7 @@ ${fig(farmOrderFigure(), `${yt('mGn4T4B4cdY', '2:46', '네크로 2:46', 'Necro 2
 <li><b>Learn the spots</b> (on the <button class="sg-link" data-page="atlas">Full map</button>, show only Sinner's Sacrifice).${wiki("Sinner%27s_Sacrifice", "deadlock.wiki")} The two sides are nearly symmetric. Spots with 2~3 machines together give the most Souls. The "twin machines in a two-story building" in videos are pre-September-patch spots.</li>
 <li><b>Bell Tower</b> (Hidden King side): 3 machines. Hitting them or breaking things nearby rings the bell, which every player hears. <b>Fog plaza</b> (Archmother side): 2 spots close together; the fog hides sight and sound but slowly drains Stamina.</li>
 <li><b>Where mobs stand beside it, kill the mobs too</b>, or it won't come back. Hit only the Sinner's Sacrifice and leave, and that spot doesn't respawn (${yt('mGn4T4B4cdY', '5:33', '네크로 5:33', 'Necro 5:33')}).</li>
-<li>Each hit deals damage back (320~640 in total per machine). Take off 400 and it enters jackpot mode: hit it when all lights are on for the jackpot. A heavy melee gives 4 permanent stats, a light melee 1. No damage back during jackpot mode.</li>
+<li>Each hit deals 80 + 1% Max HP damage back. Take off 400 and it enters jackpot mode: hit it when all lights are on for the jackpot. A heavy melee gives 4 permanent stats, a light melee 1. No damage back during jackpot mode.</li>
 </ul>
 <h4>Jungle route when ahead</h4>
 ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44')} · ${yt('xGM5mk98axI', '2:38', 'NightMare 2:38')}`)}
@@ -711,10 +713,10 @@ ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44
       {
         id: 'objectives',
         key: L(
-          ['궁극기는 순자산 3,800(모은 영혼 3,200)에서 해금', '가디언 1,375 · 워커 3,675 · 중앙 보스 3,000 + 분당 50', '한타 승리 직후 가장 가까운 구조물·보스로'],
+          ['궁극기는 순자산 3,800(모은 영혼 3,200)에서 해금', '가디언 1,375 · 워커 3,675 · 중앙 보스 1,500 + 분당 25', '한타 승리 직후 가장 가까운 구조물·보스로'],
           [
             'The ultimate unlocks at 3,800 net worth (3,200 Souls earned)',
-            'Guardian 1,375 · Walker 3,675 · Mid-Boss 3,000 + 50 per min',
+            'Guardian 1,375 · Walker 3,675 · Mid-Boss 1,500 + 25 per min',
             'Right after winning a team fight, go to the nearest structure or boss'
           ]
         ),
@@ -723,36 +725,38 @@ ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44
         body: L(`${fig(levelFigure(), '쌓인 영혼(순자산)에 따른 능력 해금과 포인트 · deadlock-api 영웅 데이터')}
 <p>궁극기는 <b>순자산 3,800</b>(시작 영혼 600 포함, 모은 영혼 3,200)에 열립니다. 평균 6분 26초 무렵입니다. Lookout 오버레이는 적 순자산으로 <b>적 궁극기 해금 수</b>를 보여줍니다. 적 대부분이 3,800을 넘기 직전이 싸움을 걸기 좋은 때입니다.</p>
 <table class="sg-table"><thead><tr><th>오브젝트</th><th>영혼</th><th>메모</th></tr></thead><tbody>
-<tr><td>가디언</td><td>1,375</td><td>근처 영웅 25%, 팀 전체 75%</td></tr>
+<tr><td>가디언</td><td>1,375</td><td>근처 영웅 40%, 팀 전체 60%</td></tr>
 <tr><td>워커</td><td>3,675</td><td>+ 플렉스 슬롯 1칸 (워커 1·2·3개째)</td></tr>
 <tr><td>기지 가디언</td><td>1,000</td><td>부서지면 아군 집라인이 빨라짐</td></tr>
-<tr><td>중앙 보스</td><td>3,000 + 분당 50</td><td>팀 분배 + 소생의 보석 (최대 3명, 3분)</td></tr>
+<tr><td>중앙 보스</td><td>1,500 + 분당 25</td><td>처치 보상 팀 분배 · 6.5초 뒤 수정 3개</td></tr>
+<tr><td>소생의 보석 수정 1개</td><td>500 + 분당 9</td><td>영혼은 팀 전원 균등 분배 · 깬 플레이어 비궁극기 약화 해제 + 완전 회복 · 팀 소생의 보석 1개 (총 3개)</td></tr>
 <tr><td>균열</td><td>1,482 (13분부터 분당 +222)</td><td>팀 분배</td></tr>
 <tr><td>영혼 단지</td><td>250 + 분당 70</td><td>10분부터 5분마다, 짝수 분 노랑·홀수 분 초록 전선</td></tr>
-<tr><td>영웅 처치</td><td>200 + 분당 50 (최대 2,200)</td><td>첫 킬 +125</td></tr></tbody></table>
+<tr><td>영웅 처치</td><td>200 + 분당 50 (최대 2,200)</td><td>첫 킬 +175</td></tr></tbody></table>
 <ul class="sg-list"><li>한타를 이기면 바로 타워나 중앙 보스로. 핑으로 팀을 부르세요. 안 하면 게임이 늘어집니다(${dc(5570, 'DC 중반 운영')}).</li>
 <li>모든 전선이 적어도 절반은 밀려 있어야 한타 이득을 굳힐 수 있습니다.</li>
 <li>워커를 깼으면 그 턴은 쓴 것. 적 최강 영웅이 부활하면 빠집니다.</li>
-<li><b>워커 영혼 분배</b>: 근처 영웅 몫은 7월 40% → 30%, 9월 25%로 줄었고 나머지는 팀 전원이 똑같이 받습니다(위키 워커 문서는 아직 40%). 혼자 깰 수 있으면 죽더라도 가져가는 게 이득인 경우가 많지만, 15~20분 이후엔 그 사이 중앙 보스를 내줄 수 있습니다(${yt('xGM5mk98axI', '5:04', 'NightMare 5:04')}).</li>
+<li><b>워커 영혼 분배</b>: 11월 29일 패치로 근처 영웅 몫이 25%에서 40%로 늘었고 나머지 60%는 팀 전원이 똑같이 받습니다. 혼자 깰 수 있으면 죽더라도 가져가는 게 이득인 경우가 많지만, 15~20분 이후엔 그 사이 중앙 보스를 내줄 수 있습니다(${yt('xGM5mk98axI', '5:04', 'NightMare 5:04')}).</li>
 <li><b>영혼 단지</b>는 배달한 사람이 영혼과 영구 능력치 4개를 받습니다. 영혼은 구슬로 떨어지니 쏘거나 근거리 공격으로 바로 확보하세요. 아군이 챙기면 배달한 사람과 나눠 갖습니다.</li>
-<li><b>균열</b>은 점령을 마치면 아군 전원이 영혼을 받습니다. 60초 넘게 다투면 영혼이 떠오르기 시작하고, 그때부턴 쏴서 확정·디나이하는 싸움입니다. 확보한 팀은 그 자리에서 균열 트루퍼 5명(뒤처진 팀이면 최대 14명)을 내려보냅니다. 체력·피해가 2배 이상(균열마다 커짐)이고 영혼은 주지 않습니다. 구역 안 영웅은 미니맵에 드러나고, 뒤처진 팀은 구역 안에서 저항 보너스(첫 균열 약 20% → 30분 40%)를 받습니다. 영구 능력치는 더 이상 주지 않습니다(2026.06.30~09.16 패치).</li>
+<li><b>균열</b>은 점령을 마치면 아군 전원이 영혼을 받습니다. 60초 넘게 다투면 영혼이 떠오르기 시작하고, 그때부턴 쏴서 확정·디나이하는 싸움입니다. 확보한 팀은 그 자리에서 균열 트루퍼 5명(뒤처진 팀이면 최대 14명)을 내려보냅니다. 체력·피해가 2배 이상(균열마다 커짐)이고 영혼은 주지 않습니다. 구역 안 영웅은 미니맵에 드러나고, 11월 30일부터 뒤처진 팀의 균열 저항 보너스는 없습니다. 영구 능력치는 더 이상 주지 않습니다(2026.06.30~09.16 패치).</li>
 <li><b>솔로킬</b>은 처치 영혼을 혼자 다 가져갑니다. 사이드 전선에서 이겼다면 그 틈에 상대 정글이나 오브젝트까지 가져가 차이를 벌리세요.</li>
 <li>Tab으로 적 중 가장 잘 큰 영웅을 확인하고 경계(Lookout Tab 패널의 순자산·궁극기 표시).</li></ul>`, `${fig(levelFigure(), 'Ability unlocks and points by Souls piled up (net worth) · deadlock-api hero data')}
 <p>The ultimate unlocks at <b>3,800 net worth</b> (including the 600 starting Souls; 3,200 Souls earned), around 6 min 26 sec on average. The Lookout overlay uses enemy net worth to show <b>how many enemy ultimates are unlocked</b>. Right before most enemies pass 3,800 is a good time to start a fight.</p>
 <table class="sg-table"><thead><tr><th>Objective</th><th>Souls</th><th>Notes</th></tr></thead><tbody>
-<tr><td>Guardian</td><td>1,375</td><td>Heroes nearby 25%, whole team 75%</td></tr>
+<tr><td>Guardian</td><td>1,375</td><td>Heroes nearby 40%, whole team 60%</td></tr>
 <tr><td>Walker</td><td>3,675</td><td>+ 1 Flex slot (1st · 2nd · 3rd Walker)</td></tr>
 <tr><td>Base Guardian</td><td>1,000</td><td>Once destroyed, your team's Zipline gets faster</td></tr>
-<tr><td>Mid-Boss</td><td>3,000 + 50 per min</td><td>Split by team + Rejuvenator (up to 3 heroes, 3 min)</td></tr>
+<tr><td>Mid-Boss</td><td>1,500 + 25 per min</td><td>Kill bounty split by team · 3 crystals after 6.5 sec</td></tr>
+<tr><td>Each Rejuvenator crystal</td><td>500 + 9 per min</td><td>Bounty split evenly across the team · breaker dispels non-ult debuffs and fully heals · 1 team Rejuvenator (3 total)</td></tr>
 <tr><td>Rift</td><td>1,482 (+222 per min from 13 min)</td><td>Split by team</td></tr>
 <tr><td>Soul Urn</td><td>250 + 70 per min</td><td>Every 5 min from 10 min; Yellow lane on even minutes, Green lane on odd</td></tr>
-<tr><td>Hero kill</td><td>200 + 50 per min (max 2,200)</td><td>First kill +125</td></tr></tbody></table>
+<tr><td>Hero kill</td><td>200 + 50 per min (max 2,200)</td><td>First kill +175</td></tr></tbody></table>
 <ul class="sg-list"><li>Win a team fight, then go straight for a tower or the Mid-Boss. Ping to call your team. Otherwise the game drags on (${dc(5570, 'DC 중반 운영', 'DC mid-game play')}).</li>
 <li>Every lane should be pushed at least halfway to lock in a team fight win.</li>
 <li>Once you break a Walker, that turn is spent. Back off when the enemy's strongest hero respawns.</li>
-<li><b>Walker Soul split</b>: the share for heroes nearby went from 40% to 30% in July and to 25% in September, and the rest goes equally to the whole team (the wiki Walker page still says 40%). If you can break it alone, taking it is often worth it even if you die, but after 15~20 min it may cost you the Mid-Boss meanwhile (${yt('xGM5mk98axI', '5:04', 'NightMare 5:04')}).</li>
+<li><b>Walker Soul split</b>: the Nov 29 patch raised the nearby share from 25% to 40%; the remaining 60% goes equally to the whole team. If you can break it alone, taking it is often worth it even if you die, but after 15~20 min it may cost you the Mid-Boss meanwhile (${yt('xGM5mk98axI', '5:04', 'NightMare 5:04')}).</li>
 <li>The <b>Soul Urn</b> gives whoever delivers it Souls and 4 permanent stats. The Souls drop as orbs, so shoot them or melee them to secure them at once. Allies who collect them split them with the deliverer.</li>
-<li>Once the <b>Rift</b> is captured, every ally gets Souls. Contest it for over 60 sec and Souls start floating up; from then on it is a fight to shoot them to secure or deny. The team that secures it sends 5 Rift Troopers down from it (up to 14 when behind), with double or more health and damage (more each Rift) and no Souls. Heroes in the zone show on the minimap, and the team behind gets a resist bonus in the zone (about 20% at the first Rift, 40% at 30 min). It no longer gives permanent stats (patches 2026-06-30 to 09-16).</li>
+<li>Once the <b>Rift</b> is captured, every ally gets Souls. Contest it for over 60 sec and Souls start floating up; from then on it is a fight to shoot them to secure or deny. The team that secures it sends 5 Rift Troopers down from it (up to 14 when behind), with double or more health and damage (more each Rift) and no Souls. Heroes in the zone show on the minimap, and the trailing team no longer receives a resist bonus in the zone (Nov 30 patch). It no longer gives permanent stats (patches 2026-06-30 to 09-16).</li>
 <li>A <b>solo kill</b> takes all the kill Souls alone. If you won your side lane, use the gap to take the enemy jungle or an objective too and widen the lead.</li>
 <li>Use Tab to find the enemy's most grown hero and watch out for them (net worth · ultimate shown on the Lookout Tab panel).</li></ul>`)
       },
@@ -813,7 +817,7 @@ ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44
 <article><b>${dc(133606, '빌드 스파이크')}</b><small>투자 구간 보너스</small><p>4,800 구간 효율이 큼. 헤이즈는 탄창 아이템 대신 마법 투자로 탄창을 늘림.</p></article>
 <article><b>${dc(144464, '잘해지는 팁')}</b><small>분 단위 할 일</small><p>2분 선푸시 후 상자, 4:30 웨이브 정리 후 버프, 8분 영혼 슬롯머신, 10분 영혼 단지 쪽 전선 미리 밀기.</p></article>
 <article><b>${dc(144305, '영혼 슬롯머신 막타')}</b><small>영구 버프 4개</small><p>불빛이 전부 켜진 순간 강한 근거리 공격. 핑을 생각해 2~3개 남았을 때 미리 누르기.</p></article>
-<article><b>${dc(95687, '컴백 메커니즘')}</b><small>지는 팀 보정</small><p>현재 위키 기준 최대 +26%, 처음 3k 차이는 무시. 하위 2명은 8분부터 초당 영혼을 받음.</p></article>
+<article><b>${dc(95687, '컴백 메커니즘')}</b><small>지는 팀 보정</small><p>11월 26일 패치에서 역전 영혼이 약 5% 감소하여 영웅 이외 대상 최대 약 +28.5%, 처음 3k 차이는 무시. 하위 2명은 8분부터 초당 영혼을 받음.</p></article>
 <article><b>${dc(9244, '뉴비가 쓰는 입문 가이드')}</b><small>2024년 글 · 일반 조언만 유효</small><p>계속 쏘다 재장전 중 막타 놓치기 금지, 엄폐물은 왼쪽, 메딕 옆에서 회복, 한타 이기면 바로 오브젝트.</p></article>
 <article><b>${dc(5570, '중반 운영 10계명 (번역)')}</b><small>2024년 · 원리는 유효</small><p>핵심 궁이 쿨이면 싸우지 않기, 적 최강 영웅을 Tab으로 확인, 전선은 60~80% 지점 유지.</p></article>
 </div>
@@ -826,7 +830,7 @@ ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44
 <article><b>${dc(133606, '빌드 스파이크', 'Build spikes')}</b><small>Investment step bonus</small><p>The 4,800 step is very efficient. Haze grows her magazine through Spirit investment instead of magazine items.</p></article>
 <article><b>${dc(144464, '잘해지는 팁', 'Tips to get better')}</b><small>What to do by the minute</small><p>Push first at 2 min then crates, clear the 4:30 wave then the buff, Sinner's Sacrifice at 8 min, push the Soul Urn-side lane ahead of 10 min.</p></article>
 <article><b>${dc(144305, '영혼 슬롯머신 막타', "Sinner's Sacrifice last hit")}</b><small>4 permanent buffs</small><p>Heavy melee the moment all lights are on. Allowing for ping, press it early with 2~3 lights left.</p></article>
-<article><b>${dc(95687, '컴백 메커니즘', 'Comeback mechanics')}</b><small>Losing-team bonus</small><p>Per the current wiki, up to +26%, the first 3k of the gap ignored. The bottom 2 players get Souls per sec from 8 min.</p></article>
+<article><b>${dc(95687, '컴백 메커니즘', 'Comeback mechanics')}</b><small>Losing-team bonus</small><p>After the Nov 26 approximate 5% reduction, up to about +28.5% from non-hero sources, the first 3k of the gap ignored. The bottom 2 players get Souls per sec from 8 min.</p></article>
 <article><b>${dc(9244, '뉴비가 쓰는 입문 가이드', 'A beginner guide by a beginner')}</b><small>2024 post · only the general advice holds</small><p>Don't keep shooting and miss last hits while reloading, keep cover on the left, heal next to medics, go straight for objectives after winning a team fight.</p></article>
 <article><b>${dc(5570, '중반 운영 10계명 (번역)', '10 rules of mid-game play (translated)')}</b><small>2024 · principles still hold</small><p>Don't fight while key ultimates are on cooldown, check the enemy's strongest hero with Tab, hold lanes at the 60~80% point.</p></article>
 </div>
@@ -845,7 +849,7 @@ ${fig(invadeFigure(), `${yt('mGn4T4B4cdY', '7:44', '네크로 7:44', 'Necro 7:44
   function youtubeBlock() {
     const list = D().youtube,
       cats = [...new Set(list.map(v => v.cat))];
-    return `${L('<p>지금 패치(2026년 9월 "잠들지 않는 도시" 업데이트)에 맞는 영상 위주로 골랐습니다. 번호 순서대로 보면 기초 → 영혼 → 운영 → 아이템 순입니다. 챕터 시간을 누르면 그 장면부터 열립니다.</p>', '<p>Picked mostly for the current patch (the September 2026 "City Never Sleeps" update). In number order they go basics → Souls → strategy → items. Click a chapter time to open the video from that scene.</p>')}
+    return `${L('<p>2026년 9월 "잠들지 않는 도시" 업데이트 이후의 영상 위주입니다. 이후 패치로 수치와 세부 규칙은 달라질 수 있습니다. 번호 순서대로 기초 → 영혼 → 운영 → 아이템을 살펴보고, 챕터를 누르면 해당 장면부터 볼 수 있습니다.</p>', '<p>Most videos are from the September 2026 "City Never Sleeps" update or later. Values and detailed rules may have changed in later patches. Follow the numbers for basics → Souls → strategy → items, or click a chapter to open that scene.</p>')}
 <div class="sg-yt-toc">${cats.map(c => `<span><b>${esc(L(c, list.find(v => v.cat === c).catEn))}</b> ${list.filter(v => v.cat === c).map(v => `<a href="#yt-${v.id}">${list.indexOf(v) + 1}</a>`).join(' ')}</span>`).join('')}</div>
 ${list
   .map(

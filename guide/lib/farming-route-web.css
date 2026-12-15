@@ -1,0 +1,25 @@
+.fr-web-tabs { display:flex; gap:8px; padding:10px; }
+.fr-web-tabs button { flex:1; }
+.fr-web-tabs button[aria-pressed='true'] { color:var(--brand-ink); background:var(--brand); border-color:var(--brand); font-weight:700; }
+.fr-web-active .ma-side > :is(.ma-search,.ma-all,.ma-floor,.ma-list,.ma-src) { display:none; }
+.fr-web { display:grid; align-content:start; gap:10px; padding:4px 12px 12px; overflow:auto; min-height:0; }
+.fr-web[hidden], .fr-web [hidden] { display:none; }
+.fr-web label { display:grid; gap:4px; font-size:13px; }
+.fr-web :is(select,input), .fr-web-copy, .fr-web-tabs button {
+  box-sizing:border-box; min-width:0; max-width:100%; min-height:44px; padding:8px;
+  font:inherit; font-size:13px; color:var(--text); background:var(--n-50); border:1px solid var(--line); border-radius:var(--r-sm);
+}
+.fr-web :is(button,select,summary), .fr-web-tabs button { cursor:pointer; }
+.fr-web :focus-visible, .fr-web-tabs :focus-visible { outline:2px solid var(--brand); outline-offset:2px; }
+.fr-web-detail { font-size:13px; line-height:1.55; overflow-wrap:anywhere; }
+.fr-web-detail p { margin:7px 0; color:var(--muted); }
+.fr-web-status { min-height:1.3em; margin:0; font-size:13px; color:var(--muted); }
+.fr-web-paths { --fr-line:var(--mustard, #e0b23a); pointer-events:none; }
+.fr-web-paths[data-faction='archmother'] { --fr-line:#6aa8ff; }
+.fr-web-paths path { fill:none; stroke-linecap:round; stroke-linejoin:round; vector-effect:non-scaling-stroke; }
+.fr-web-halo { stroke:var(--n-0); stroke-width:7px; }
+.fr-web-line { stroke:var(--fr-line); stroke-width:3px; }
+.fr-web-paths circle { fill:var(--paper); stroke:var(--paper-ink); stroke-width:1.5px; vector-effect:non-scaling-stroke; }
+.fr-web-paths .fr-web-landmark { fill:none; stroke:var(--mustard, #e0b23a); stroke-dasharray:4 3; stroke-width:3px; }
+.fr-web-paths text { fill:var(--paper-ink); text-anchor:middle; font:700 10px var(--font); transform-box:fill-box; transform-origin:center; }
+.flipped .fr-web-paths text { transform:rotate(180deg); }

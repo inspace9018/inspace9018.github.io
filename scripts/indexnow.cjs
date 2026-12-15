@@ -15,7 +15,7 @@ function plan({root=ROOT,all=false,files}={}) {
   const listed=[...fs.readFileSync(path.join(root,'sitemap.xml'),'utf8').matchAll(/<loc>([^<]+)<\/loc>/g)].map(m=>m[1]);
   if(!all&&!files) files=execFileSync('git',['diff','--name-only','HEAD^','HEAD'],{cwd:root,encoding:'utf8'}).trim().split(/\r?\n/);
   const first=files?.includes(config.keyFile);
-  const urls=all||first?listed:(files||[]).filter(f=>f.endsWith('.html')&&!/^(ad\/|ad-js\/|lookout\/)/.test(f)&&!f.endsWith('/builds.html')).map(f=>'https://'+config.host+'/'+f.replace(/index\.html$/,''));
+  const urls=all||first?listed:(files||[]).filter(f=>f.endsWith('.html')&&!/^(?:(?:en|zh|ru)\/)?guide\/routes\//.test(f)&&!/^(ad\/|ad-js\/|lookout\/)/.test(f)&&!f.endsWith('/builds.html')).map(f=>'https://'+config.host+'/'+f.replace(/index\.html$/,''));
   for(const value of urls) {
     const url=new URL(value);
     assert.equal(url.origin,'https://'+config.host);

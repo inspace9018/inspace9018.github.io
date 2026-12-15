@@ -69,7 +69,10 @@
     { gun: '무기 중심', spirit: '능력 중심', hybrid: '무기·마법 혼합' },
     { gun: 'Weapon focus', spirit: 'Spirit focus', hybrid: 'Weapon · Spirit mix' }
   );
-  const PATTERN = tr({ farm: '파밍형', fight: '교전형', balanced: '' }, { farm: 'Farmer', fight: 'Fighter', balanced: '' });
+  const PATTERN = tr(
+    { farm: '파밍형', fight: '교전형', balanced: '' },
+    { farm: 'Farmer', fight: 'Fighter', balanced: '' }
+  );
   const pct = v => (v === null || v === undefined ? '—' : Math.round(v * 1000) / 10 + '%');
   // Type chips: power curve, fight style, play pattern (public match statistics).
   function typeChips(id, { detail = false } = {}) {
@@ -102,9 +105,7 @@
     if (!b) return '';
     const items = b.key
       .slice(0, detail ? 4 : 3)
-      .map(
-        k => `<li><b>${esc(itemName(k.id))}</b>${detail && k.desc ? ' · ' + esc(k.desc) : ''}</li>`
-      )
+      .map(k => `<li><b>${esc(itemName(k.id))}</b>${detail && k.desc ? ' · ' + esc(k.desc) : ''}</li>`)
       .join('');
     return `<div class="iu-build"><p class="iu-line"><i>${b.expected ? L('예상 빌드', 'Expected build') : L('보유 아이템', 'Items held')}</i>${esc(b.label)}</p>${items ? `<ul class="iu-tips">${items}</ul>` : ''}${b.threats.length ? `<p class="iu-line"><i>${L('주의', 'Watch')}</i>${b.threats.map(t => esc(t.ko)).join(' · ')}</p>` : ''}${detail ? b.threats.map(t => `<p class="iu-note">${esc(t.ko)}: ${esc(t.tip)}</p>`).join('') : ''}${b.counters.length ? `<p class="iu-line"><i>${L('대응', 'Counter')}</i>${b.counters.map(c => esc(c.ko)).join(', ')}</p>` : ''}</div>`;
   }
@@ -114,7 +115,7 @@
     const p = window.SoulLevels?.progress(souls);
     if (!p) return null;
     const ult = window.SoulLevels.ultOf(id),
-      approx = p.approx ? '≈' : '';
+      approx = '';
     return p.ult.unlocked
       ? {
           cls: 'ok',
@@ -264,7 +265,9 @@
             .join('')}</ul>`
         : ''
     }${
-      detail && gt(g, 'spikes') ? `<p class="iu-note">${L('파워 스파이크', 'Power spike')} · ${esc(gt(g, 'spikes'))}</p>` : ''
+      detail && gt(g, 'spikes')
+        ? `<p class="iu-note">${L('파워 스파이크', 'Power spike')} · ${esc(gt(g, 'spikes'))}</p>`
+        : ''
     }${detail && as === 'enemy' ? buildBlock(id, null, { detail: true }) : ''}</article>`;
   }
   function skills(id, base, selected = 1) {
@@ -416,7 +419,7 @@
       ? row(
           L('소생의 보석', 'Rejuvenator'),
           clock(m.rejuvRemaining),
-          L('크리스탈 획득 팀 3분간 1회 부활', 'Crystal team revives once within 3 min')
+          L('수정 3개 · 각각 획득 팀에 소생의 보석 1개', '3 crystals · each grants its team 1 Rejuvenator')
         )
       : '';
     const actions = buttons
@@ -452,9 +455,7 @@
     const [name, t] = list.filter(([, v]) => v <= 120).sort((a, b) => a[1] - b[1])[0] || [];
     return name ? `${name} ${clock(t)}` : null;
   }
-  // Shop strip: each recommended item, who it answers, and how it works against them (the item's own
-  // summary where there is no such line). Answers to items the enemies were seen holding come first,
-  // then the hero-guide / match-stat answers to the enemy team.
+  // One short purchase list combines enemy evidence with the local hero's current purchase phase.
   function shopList(s, base) {
     const catalog = window.ITEM_CATALOG || [],
       intel = window.ItemIntel,
@@ -462,25 +463,36 @@
       byId = new Map(catalog.map(i => [i.id, i])),
       koById = new Map((window.ITEM_KO || []).map(k => [k.id, k])),
       brief = window.ITEM_BRIEF || {},
-      owned = new Set(s.live?.context?.items || []),
+      owned = new Set((s.live?.context?.items || []).map(Number)),
+      recipes = window.HERO_ITEM_BUILDS?.items || {},
+      covered = new Set(owned),
       koName = it => itemName(it.id);
+    for (const id of owned) for (const component of recipes[id]?.components || []) covered.add(component);
     // ITEM_BRIEF is in the display language; otherwise the ITEM_KO description, or the shop's English.
     const what = it => {
       if (brief[it.id]) return brief[it.id];
       const ko = koById.get(it.id)?.desc || '',
-        d = I18N.pick(ko, ko ? itemDescEn(it) : '').split('.')[0],
+        d = I18N.pick(ko, itemDescEn(it)).split('.')[0],
         max = I18N.lang === 'en' || I18N.lang === 'ru' ? 48 : 30;
       return d.length > max ? d.slice(0, max - 1) + '…' : d;
     };
-    const row = (it, why, how) =>
-      `<div class="sh-item"><img src="${base}${esc(it.file)}" alt=""><b>${esc(koName(it))}</b>${why ? `<small class="sh-why">${esc(why)}</small>` : ''}${how || what(it) ? `<small class="sh-how">${esc(how || what(it))}</small>` : ''}</div>`;
+    const row = (pick, index) => {
+      const { it, observedWhy, why, fit, how, weight } = pick;
+      const source = weight
+        ? (observedWhy ? L('관측 아이템 대응', 'Observed item counter') : L('상대 영웅 대응', 'Matchup counter'))
+        : L('내 영웅 추천', 'Hero build');
+      const detail = (label, copy, cls) => copy ? `<small class="${cls}"><span class="sh-label">${label}</span><span class="sh-copy">${esc(copy)}</span></small>` : '';
+      const target = observedWhy || why[0] || L('상대 정보 대기', 'Waiting for opponents');
+      return `<div class="sh-item${observedWhy ? ' sh-observed' : ''}"><span class="sh-rank">${String(index + 1).padStart(2, '0')}</span><img src="${base}${esc(it.file)}" alt=""><b>${esc(koName(it))}</b><span class="sh-source">${source}</span>${detail(L('대상', 'Target'), target, 'sh-why sh-target')}${detail(L('빌드', 'Build'), fit, 'sh-why sh-fit')}${detail(L('활용', 'Use it'), how || what(it), 'sh-how')}</div>`;
+    };
     const picks = new Map(),
       add = (it, why, weight, threat) => {
-        if (!it || owned.has(it.id)) return;
+        if (!it || covered.has(it.id)) return;
         const p = picks.get(it.id) || { it, weight: 0, why: [], how: '' };
         p.weight += weight;
         if (why && !p.why.includes(why)) p.why.push(why);
-        p.how ||= intel?.HOW_VS?.[threat]?.[it.name] || intel?.HOW?.[it.name] || '';
+        if (threat && why && !p.observedWhy) p.observedWhy = why;
+        if (weight) p.how ||= intel?.HOW_VS?.[threat]?.[it.name] || intel?.HOW?.[it.name] || '';
         picks.set(it.id, p);
       };
     // Items read from the scoreboard: an immunity, control or heal item calls for its answer.
@@ -492,14 +504,26 @@
             add(
               byName.get(c),
               L(
-                `${heroName(+hid, '적')}의 ${koName(hit)}(${t.ko}) 대응`,
-                `vs ${heroName(+hid, 'enemy')}'s ${koName(hit)} (${t.ko})`
+                `${heroName(+hid, '적')} · ${t.ko}`,
+                `${heroName(+hid, 'enemy')} · ${L(t.ko, t.en)}`
               ),
               3,
               key
             );
       }
-    ((s.coach || []).find(c => c.id === 'items')?.items || []).forEach((i, n) =>
+    const lane = new Set(s.intel?.lane?.opponents || []);
+    const enemies = new Set([...lane, ...(s.live?.opponents || []).map(o => o.heroId),
+      ...Object.keys(s.live?.enemyItems || {}).map(Number)].filter(Number.isInteger));
+    const guideItems = new Set();
+    for (const id of enemies) {
+      for (const name of guide(id)?.counterItems || []) {
+        guideItems.add(name);
+        add(byName.get(name), L(`${heroName(id)} 상대`, `vs ${heroName(id)}`), lane.has(id) ? 2 : 1);
+      }
+    }
+    const coachItems = (s.coach || []).find(c => c.id === 'items')?.items || [];
+    coachItems.forEach((i, n) => {
+      if (!i.why || (i.source === 'guide' && guideItems.has(i.name))) return;
       add(
         byName.get(i.name),
         i.source === 'online'
@@ -512,20 +536,53 @@
               .map(x => (/조합$/.test(x) ? x : L(x + ' 상대', 'vs ' + x)))
               .join(' · '),
         2 - n * 0.1
-      )
-    );
-    // The strip holds answers to the enemy only; the build sits on the other side of the screen.
-    const counters = [...picks.values()].sort((a, b) => b.weight - a.weight).slice(0, 5);
-    return `<h4>${L('상대 대응', 'Counters')}</h4>${
-      counters.length
-        ? counters.map(x => row(x.it, x.why.slice(0, 2).join(' · '), x.how)).join('')
-        : `<p class="sh-empty">${L('적 팀 확인 전', 'Waiting for enemy team')}</p>`
+      );
+    });
+    const hasEncounter = enemies.size > 0 || coachItems.some(i => i.why);
+    const hero = s.live?.local?.heroId;
+    const profile = heroType(hero);
+    const phase = window.MatchPhase?.of(s.live?.seconds);
+    const phaseItems = window.HERO_BUILDS?.[hero]?.[phase?.key] || [];
+    const shares = new Map(phaseItems.filter(r => r.share > 0).map(r => [r.id, r.share]));
+    if (!hasEncounter) for (const id of shares.keys()) add(byId.get(id), '', 0);
+    const phases = { early: L('라인전', 'Laning'), mid: L('중반', 'Mid game'), late: L('후반', 'Late game') };
+    for (const p of picks.values()) {
+      const share = shares.get(p.it.id) || 0;
+      const part = (recipes[p.it.id]?.parts || []).find(id => owned.has(id));
+      const history = window.heroItemAffinity?.get(hero, p.it.id);
+      const signature = profile?.coreItems?.includes(p.it.id);
+      const needsSpirit = ['Healbane', 'Spirit Burn', 'Escalating Exposure'].includes(p.it.name);
+      const needsGun = ['Toxic Bullets', 'Armor Piercer', 'Crippling Headshot'].includes(p.it.name);
+      const spiritFit = profile?.fight === 'spirit' && needsSpirit;
+      const gunFit = profile?.fight === 'gun' && needsGun;
+      if (part) p.fit = L(`${itemName(part)}에서 강화`, `Upgrade from ${itemName(part)}`);
+      else if (share) p.fit = L(`${phase.label} 구매율 ${share}%`, `${phase.label} pick rate ${share}%`);
+      else if (signature) p.fit = L('내 영웅의 주요 구매 아이템', 'Core purchase for your hero');
+      else if (history?.share) p.fit = L(`${phases[history.phase]} 구매율 ${history.share}%`, `${phases[history.phase]} pick rate ${history.share}%`);
+      else if (spiritFit) p.fit = L('내 영웅의 마법 피해와 연계', 'Fits your Spirit damage');
+      else if (gunFit) p.fit = L('내 영웅의 사격과 연계', 'Fits your weapon damage');
+      else if (hero && needsGun) p.fit = L('사격 위주로 운용할 때', 'If you focus on gunfire');
+      else if (hero && needsSpirit) p.fit = L('마법 피해 위주로 운용할 때', 'If you focus on Spirit damage');
+      else p.fit = hero ? L('내 빌드 적합성 미확인', 'Build fit unconfirmed') : L('내 영웅 확인 중', 'Waiting for your hero');
+      const buildScore = (part ? 1.5 : 0) + (share ? 1 + Math.min(share, 100) / 50 :
+        signature ? 1 : history?.share ? 0.5 : spiritFit || gunFit ? 0.75 : 0);
+      p.hasFit = buildScore > 0;
+      p.score = Math.log2(1 + p.weight) + buildScore;
+    }
+    const top = [...picks.values()].sort((a, b) => Number(b.hasFit) - Number(a.hasFit) || b.score - a.score || b.weight - a.weight).slice(0, 5);
+    return `<h4>${hasEncounter ? L('대응 아이템', 'Counter items') : L('내 영웅 추천', 'Hero build')}</h4>${
+      top.length
+        ? top.map(row).join('')
+        : `<p class="sh-empty">${L('추천 정보 대기 중', 'Waiting for item recommendations')}</p>`
     }`;
   }
   // Shop name (in the display language) of an item given by its English one.
   function itemByName(name) {
     const it = (window.ITEM_CATALOG || []).find(i => i.name === name);
     return it ? itemName(it.id) : '';
+  }
+  function heroCounter(s, names = []) {
+    return window.heroItemAffinity?.rank(names, s.live?.local?.heroId, window.ITEM_CATALOG || [], s.live?.context?.items || [])[0] || (!window.heroItemAffinity ? names[0] : null);
   }
   // Items that change how a fight goes (immunity, control, sustain, burst...), most urgent first.
   const KEY_ORDER = ['immune', 'control', 'heal', 'spiritBurst', 'gunBurst', 'dive', 'spiritDefense', 'gunDefense'];
@@ -559,19 +616,8 @@
   // item that answers that threat. Everything else is one panel on the free left edge: what to do
   // now, my plan, the route picture while laning, the team matchup and the objectives. The folded
   // list hides while Tab is held.
-  function board(s, base) {
-    const enemies = s.live?.opponents || [],
-      enemyIds = new Set(enemies.map(e => e.heroId)),
-      soulsOf = new Map(
-        [...enemies, ...(s.live?.allies || []), s.live?.local].filter(Boolean).map(h => [h.heroId, h.souls])
-      ),
-      lane = s.intel?.lane,
-      laneOpp = new Set(lane?.opponents || []),
-      seen = s.live?.enemyItems || {},
-      local = s.live?.local,
-      secs = s.live?.seconds;
-    const expected = id =>
-      window.ItemIntel?.expectedBuild(id, window.HERO_TYPES, window.ITEM_CATALOG || [], window.ITEM_KO || []);
+  // Same portrait coordinates for the Tab columns and the laning unlock badges.
+  function portraitSlots(s) {
     const occupied = new Set(),
       scale = Math.max(0.5, Math.min(1.5, (s.settings?.hudScale || 100) / 100)),
       slots = (s.live?.slots || [])
@@ -598,6 +644,22 @@
               ? x.cx
               : 0.5 + ((x.side === 'left' ? -1 : 1) * (0.1352 + 0.0815 * x.index) * innerHeight * scale) / innerWidth
         }));
+    return slots;
+  }
+  function board(s, base) {
+    const enemies = s.live?.opponents || [],
+      enemyIds = new Set(enemies.map(e => e.heroId)),
+      soulsOf = new Map(
+        [...enemies, ...(s.live?.allies || []), s.live?.local].filter(Boolean).map(h => [h.heroId, h.souls])
+      ),
+      lane = s.intel?.lane,
+      laneOpp = new Set(lane?.opponents || []),
+      seen = s.live?.enemyItems || {},
+      local = s.live?.local,
+      secs = s.live?.seconds;
+    const expected = id =>
+      window.ItemIntel?.expectedBuild(id, window.HERO_TYPES, window.ITEM_CATALOG || [], window.ITEM_KO || []);
+    const slots = portraitSlots(s);
     // The ultimate in a column's width: unlocked, or the souls still missing.
     const ult = id => {
       const gr = growth(id, soulsOf.get(id));
@@ -642,7 +704,7 @@
         build = enemy ? builds.get(id) : null,
         threat = keys.length ? keys[0].key : build?.threats?.[0]?.key,
         watch = enemy && !keys.length ? build?.threats?.[0]?.ko : null,
-        answer = enemy && threat ? itemByName(window.ItemIntel?.THREATS[threat]?.counters[0]) : null,
+        answer = enemy && threat ? itemByName(heroCounter(s, window.ItemIntel?.THREATS[threat]?.counters)) : null,
         mark = enemy
           ? laneOpp.has(id)
             ? L('내 전선', 'My lane')
@@ -684,6 +746,39 @@
         gt(g, 'core')?.[0] ? `<p class="tv-core">${esc(gt(g, 'core')[0])}</p>` : ''
       )}${skills}</div>`;
     };
+    // Compact Tab composition uses the same damage/curve sources as the optional team strips.
+    const profiles = Object.fromEntries(['ally', 'enemy'].map(team => {
+      const ids = slots.filter(x => enemyIds.has(x.heroId) === (team === 'enemy')).map(x => x.heroId);
+      const mix = { spirit: 0, gun: 0, hybrid: 0 };
+      for (const id of ids) if (kind(id) in mix) mix[kind(id)]++;
+      const types = ids.map(heroType);
+      const healing = ids.filter(id => (builds.get(id) || expected(id))?.threats?.some(t => t.key === 'heal')).length;
+      return [team, { ids, mix, healing, late: types.filter(t => t?.curve === 'late').length,
+        soon: types.filter(t => t?.curve === 'early').length }];
+    }));
+    const compositionRow = team => {
+      const p = profiles[team];
+      if (!p.ids.length) return '';
+      const facts = [
+        p.mix.spirit ? L(`마법딜 ${p.mix.spirit}명`, `Spirit ${p.mix.spirit}`) : '',
+        p.mix.gun ? L(`무기딜 ${p.mix.gun}명`, `Weapon ${p.mix.gun}`) : '',
+        p.mix.hybrid ? L(`혼합 ${p.mix.hybrid}명`, `Mixed ${p.mix.hybrid}`) : '',
+        p.healing ? L(`회복 ${p.healing}명`, `Healing ${p.healing}`) : ''
+      ].filter(Boolean);
+      const curve = [p.late ? L(`후반형 ${p.late}명`, `${p.late} late`) : '',
+        p.soon ? L(`초반형 ${p.soon}명`, `${p.soon} early`) : ''].filter(Boolean);
+      const line = xs => xs.length ? `<div class="tv-composition-facts">${xs.map(t => `<span>${esc(t)}</span>`).join('')}</div>` : '';
+      return `<div class="tv-composition-row ${team}"><b>${team === 'ally' ? L('아군', 'Allies') : L('적군', 'Enemies')}</b><div>${line(facts)}${line(curve)}</div></div>`;
+    };
+    const opponent = profiles.enemy, sp = opponent.mix.spirit + opponent.mix.hybrid / 2,
+      gun = opponent.mix.gun + opponent.mix.hybrid / 2;
+    const answers = [];
+    if (sp + gun > 0) answers.push(sp - gun >= 1.5 ? L('마법 저항', 'Spirit resistance')
+      : gun - sp >= 1.5 ? L('총탄 저항', 'Bullet resistance') : L('마법 / 총탄 저항', 'Spirit / bullet resistance'));
+    if (opponent.healing >= 2) answers.push(L('치유 억제', 'Anti-heal'));
+    const composition = profiles.ally.ids.length || opponent.ids.length
+      ? `<section class="tv-composition"><h4>${L('팀 조합', 'Team composition')}</h4>${compositionRow('ally')}${compositionRow('enemy')}${answers.length
+        ? `<div class="tv-composition-row counter"><b>${L('대응', 'Counter')}</b><div class="tv-composition-facts">${answers.map(t => `<span>${esc(t)}</span>`).join('')}</div></div>` : ''}</section>` : '';
     // One plain plate per team behind its columns (placed to fit them after rendering), with the
     // team's summary line along its bottom.
     const strips = ['ally', 'enemy']
@@ -693,8 +788,7 @@
         if (!cx.length) return '';
         const a = Math.min(...cx),
           b = Math.max(...cx);
-        const mix = { spirit: 0, hybrid: 0, gun: 0 };
-        for (const id of ids) if (kind(id) in mix) mix[kind(id)]++;
+        const { mix, late, soon } = profiles[team];
         const damage = [
           ['spirit', L('마법딜', 'Spirit')],
           ['gun', L('무기딜', 'Weapon')],
@@ -702,10 +796,10 @@
         ]
           .filter(([k]) => mix[k])
           .map(([k, ko]) => `<span class="tv-d ${k}">${ko} ${mix[k]}</span>`);
-        const types = ids.map(heroType),
-          late = types.filter(t => t?.curve === 'late').length,
-          soon = types.filter(t => t?.curve === 'early').length,
-          curve = [late ? L(`후반형 ${late}명`, `${late} late`) : '', soon ? L(`초반형 ${soon}명`, `${soon} early`) : '']
+        const curve = [
+            late ? L(`후반형 ${late}명`, `${late} late`) : '',
+            soon ? L(`초반형 ${soon}명`, `${soon} early`) : ''
+          ]
             .filter(Boolean)
             .join(', ');
         const facts = [...damage, curve ? `<span>${esc(curve)}</span>` : ''];
@@ -724,7 +818,7 @@
           const votes = new Map();
           for (const id of ids)
             for (const t of builds.get(id)?.threats || []) {
-              const v = votes.get(t.key) || { ko: t.ko, n: 0, counter: t.counters[0] };
+              const v = votes.get(t.key) || { ko: t.ko, n: 0, counter: heroCounter(s, t.counters) };
               v.n++;
               votes.set(t.key, v);
             }
@@ -742,33 +836,11 @@
               call ? `<span class="tv-sg">${call}</span>` : ''
             }</p>`
           : '';
-        return `<div class="tv-team ${team}" style="left:calc(${(a * 100).toFixed(2)}% - 4.1vh);width:calc(${((b - a) * 100).toFixed(2)}% + 8.2vh)">${sum}</div>`;
+        return !sum ? '' : `<div class="tv-team ${team}" style="left:calc(${(a * 100).toFixed(2)}% - 4.1vh);width:calc(${((b - a) * 100).toFixed(2)}% + 8.2vh)">${sum}</div>`;
       })
       .join('');
     const tags = shown(s, 'boardTags') ? slots.map(heroTag).join('') : '';
-    // The left panel.
-    const g = local ? guide(local.heroId) : null,
-      phase = window.MatchPhase?.of(secs).key || 'unknown';
-    const mine =
-      phase === 'unknown'
-        ? `<h4>${L('경기 시간 확인 중', 'Reading match time')}</h4>`
-        : phase === 'early'
-          ? `<h4>${L('라인전', 'Laning')}${lane?.lane?.name ? ' · ' + esc(lane.lane.name) : ''}</h4>${gt(g, 'plan')?.early ? `<p class="tv-p">${esc(gt(g, 'plan').early)}</p>` : ''}`
-          : `<h4>${L(`운영 · ${phase === 'mid' ? '중반' : '후반'}`, phase === 'mid' ? 'Mid game' : 'Late game')}</h4>${gt(g, 'plan')?.[phase] ? `<p class="tv-p">${esc(gt(g, 'plan')[phase])}</p>` : ''}`;
-    // What to do now, in full (the advice, why, what it is based on).
-    const now = (s.coach || [])
-      .filter(
-        c =>
-          !['plan', 'comp', 'items', 'mia', 'mia-team', 'rift', 'midboss', 'urn', 'team', 'clock-wait'].includes(c.id)
-      )
-      .slice(0, 1)
-      .map(
-        c =>
-          `<div class="bd-now-card ${['low', 'status'].includes(c.id) ? 'alert' : ''}"><b>${esc(c.title)}</b>${c.body ? `<p>${esc(c.body)}</p>` : ''}${
-            c.basis ? `<small>${L('근거', 'Based on')} · ${esc(c.basis)}</small>` : ''
-          }</div>`
-      )
-      .join('');
+    const phase = window.MatchPhase?.of(secs).key || 'unknown';
     // Team against team, once two or more of each side are known.
     const tm = teamMatch(
         slots.filter(x => !enemyIds.has(x.heroId)).map(x => x.heroId),
@@ -777,23 +849,22 @@
       edge = tm?.edge,
       verdict = !Number.isFinite(edge) ? '' : edge >= 0.01 ? 'good' : edge <= -0.01 ? 'bad' : 'even',
       versus = tm
-        ? `<h4>${L('팀 상성', 'Team matchup')}</h4><p class="tv-vs"><span class="ally">${L('우리', 'Us')} ${esc(tm.us)}</span><i>vs</i><span class="enemy">${L('상대', 'Them')} ${esc(tm.them)}</span></p>${
+        ? `<div class="tv-match-heading"><h4>${L('팀 상성', 'Team matchup')}</h4>${tm.pairs ? `<small>${L(`최근 30일 · 영웅 ${tm.pairs}쌍`, `Last 30 days · ${tm.pairs} hero pairs`)}</small>` : ''}</div><p class="tv-vs"><span class="ally">${L('우리', 'Us')} ${esc(tm.us)}</span><i>vs</i><span class="enemy">${L('상대', 'Them')} ${esc(tm.them)}</span></p>${
             verdict
-              ? `<p class="tv-vs-edge ${verdict}"><b>${L({ good: '우리 유리', bad: '우리 불리', even: '비슷' }, { good: 'Favoured', bad: 'Unfavoured', even: 'Even' })[verdict]}</b>${L('승률 상성', 'Win-rate edge')} ${edge >= 0 ? '+' : '−'}${Math.abs(edge * 100).toFixed(1)}${L('%p', ' pp')}<small>${L(`최근 30일 · 영웅 ${tm.pairs}쌍`, `Last 30 days · ${tm.pairs} hero pairs`)}</small></p>`
+              ? `<p class="tv-vs-edge ${verdict}"><b>${L({ good: '우리 유리', bad: '우리 불리', even: '비슷' }, { good: 'Favoured', bad: 'Unfavoured', even: 'Even' })[verdict]}</b>${L('승률 상성', 'Win-rate edge')} ${edge >= 0 ? '+' : '−'}${Math.abs(edge * 100).toFixed(1)}${L('%p', ' pp')}</p>`
               : ''
-          }${tm.tips.map(t => `<p class="tv-p tv-vs-tip">${esc(t)}</p>`).join('')}`
+          }`
         : '';
-    const left = `<aside class="bd-panel tv-left figma-board-left ${phase === 'early' ? 'laning' : 'post'}" data-pv="boardPanel">${phase === 'early' ? now + mine : ''}${versus}${spawnBands(s)}${soulsBox(s)}</aside>`;
-    // The comeback summary: a panel of its own at the top centre, in the gap between the two teams'
-    // columns under the kill count (the left panel has no room above the game's stat block).
-    const comeback = comebackBox(s),
+    const left = `<aside class="bd-panel tv-left figma-board-left ${phase === 'early' ? 'laning' : 'post'}" data-pv="boardPanel">${window.PowerCurveUI?.preparation(s) || ''}${versus}${composition}</aside>`;
+    // The comeback summary has its own upper-right card; live values stay data-driven.
+    const timers = upcomingSpawns(s);
+    const comeback = s.compactAt?.kind === 'detail' ? '' : comebackBox(s),
       top = comeback ? `<aside class="bd-panel figma-board-top" data-pv="topBar">${comeback}</aside>` : '';
-    // With the panel kept open on the left (preparation, Alt Q), the board's own panel would cover it.
-    // After the laning phase the Tab board keeps the farming box where the game view has it (Figma 10:4708).
-    const farming = phase === 'early' ? '' : farmingBox(s);
-    return `<div class="tv-tags">${strips}${tags}</div>${
+    // Tab keeps counter advice below the inventory, separate from normal-play visibility.
+    const farming = farmingBox(s, 'boardTip');
+    return `${strips || tags ? `<div class="tv-tags">${strips}${tags}</div>` : ''}${
       s.compactAt?.kind === 'detail' || !shown(s, 'boardPanel') ? '' : left
-    }${s.compactAt?.kind === 'detail' ? '' : top}${farming ? `<div class="figma-game post">${farming}</div>` : ''}`;
+    }${top}<div class="figma-game post board-facts">${timers}${soulUnitValues(s)}${farming}</div>`;
   }
   // Hero select: what the hovered hero is, in a few short rows (the strip under the hero grid).
   // Gun range class from the weapon's damage falloff (deadlock-api weapon data); snipers by hand.
@@ -896,10 +967,7 @@
           .slice(0, 4)
           .map(x => catalog.get(x.id))
           .filter(Boolean)
-          .map(
-            it =>
-              `<span><img src="${base}${esc(it.file)}" alt=""><small>${esc(itemName(it.id))}</small></span>`
-          )
+          .map(it => `<span><img src="${base}${esc(it.file)}" alt=""><small>${esc(itemName(it.id))}</small></span>`)
           .join('')}</div>`
     ).join('');
   }
@@ -908,7 +976,8 @@
       g = guide(id),
       t = heroType(id);
     if (!g) return '';
-    const r = window.HERO_RANGES?.[id],
+    const teamRole = window.HERO_TEAM_ROLES?.[id],
+      r = window.HERO_RANGES?.[id],
       gun = r?.gun,
       build = window.HERO_BUILDS?.[id],
       first = build?.maxFirst?.[0];
@@ -964,7 +1033,10 @@
             .map(([k, ko]) => `<p><i>${ko}</i>${esc(gp[k])}</p>`)
             .join('')
         : '';
-    const plan = core || phases ? `<section class="hv-plan"><h4>${L('핵심 운용', 'Core play')}</h4>${core}${phases}</section>` : '';
+    const plan =
+      core || phases
+        ? `<section class="hv-plan"><h4>${L('핵심 운용', 'Core play')}</h4>${core}${phases}</section>`
+        : '';
     // Tier, win and pick rate here too, so they show even when the portrait grid is not read.
     const w = t?.winRate?.overall,
       rank =
@@ -990,7 +1062,7 @@
         FIGHT[t?.fight]
       ].filter(Boolean),
       playRow = plays.length
-        ? `<p class="hv-row hv-plays"><i>${L('운영', 'Play')}</i><span>${plays.map(x => `<em>${x}</em>`).join('')}</span></p>`
+        ? `<p class="hv-row hv-plays"><i>${L('성장', 'Growth')}</i><span>${plays.map(x => `<em>${x}</em>`).join('')}</span></p>`
         : '',
       gunRow = `<p class="hv-row hv-gun"><i>${L('평타', 'Gun')}</i><span><em><b class="hv-range ${range[1]}">${esc(range[0])}</b>${
         gun ? `<b class="hv-kind">${gunKind(gun)}</b>` : ''
@@ -1003,15 +1075,21 @@
       '<h3>' +
       esc(I18N.name(g)) +
       ' <small>' +
-      esc(ROLE_FULL[g.role] || '') +
-      '</small></h3>' +
-      (I18N.lang === 'en' && !g.styleEn ? '' : '<p class="hv-concept">' + esc(gt(g, 'style') || '') + '</p>');
+      esc(teamRole ? gt(teamRole, 'role') : ROLE_FULL[g.role] || '') +
+      '</small>' +
+      (teamRole ? `<span class="hv-role-basis">${L('메타 포지션', 'Meta role')}</span>` : '') +
+      '</h3>' +
+      (I18N.lang === 'en' && !g.styleEn
+        ? ''
+        : '<p class="hv-concept">' + esc(teamRole ? gt(teamRole, 'summary') : gt(g, 'style') || '') + '</p>');
     if (s.settings?.selectDetail === false)
       return (
         '<div class="hv hv-summary"><section class="hv-id">' +
         name +
         '</section>' +
-        (I18N.lang === 'en' && !core ? '' : '<section class="hv-summary-core"><h4>' + L('핵심 운용', 'Core play') + '</h4>' + core + '</section>') +
+        (I18N.lang === 'en' && !core
+          ? ''
+          : '<section class="hv-summary-core"><h4>' + L('핵심 운용', 'Core play') + '</h4>' + core + '</section>') +
         '<section class="hv-summary-meta"><h4>' +
         L('난이도 · 역할', 'Difficulty · role') +
         '</h4><p>' +
@@ -1034,6 +1112,9 @@
       brawlRow +
       playRow +
       gunRow +
+      (teamRole
+        ? `<div class="hv-team-role"><p><i>${L('교전 역할', 'Team role')}</i><b>${esc(gt(teamRole, 'tags'))}</b></p>${(gt(teamRole, 'tasks') || []).map(t => `<p class="hv-team-task">${esc(t)}</p>`).join('')}</div>`
+        : '') +
       '</section><section class="hv-skills"><h4>' +
       L('능력', 'Abilities') +
       '</h4>' +
@@ -1191,10 +1272,10 @@
   // Both are tried (the game client's language need not be the overlay's); the overlay's own goes
   // first, so it wins a tie.
   const GRID_KO = (a, b) => a.ko.localeCompare(b.ko, 'ko'),
-    GRID_EN = (a, b) =>
-      a.en.replace(/^The /, '').toLowerCase().localeCompare(b.en.replace(/^The /, '').toLowerCase());
+    GRID_EN = (a, b) => a.en.replace(/^The /, '').toLowerCase().localeCompare(b.en.replace(/^The /, '').toLowerCase());
   const GRID_HERE = (a, b) => I18N.name(a).localeCompare(I18N.name(b), I18N.lang);
-  const gridOrders = () => (I18N.lang === 'ko' ? [GRID_KO, GRID_EN] : I18N.lang === 'en' ? [GRID_EN, GRID_KO] : [GRID_HERE, GRID_EN]);
+  const gridOrders = () =>
+    I18N.lang === 'ko' ? [GRID_KO, GRID_EN] : I18N.lang === 'en' ? [GRID_EN, GRID_KO] : [GRID_HERE, GRID_EN];
   function gridPairs(heroes, cells) {
     const order = new Map(heroes.map((h, k) => [h.id, k])),
       sure = cells
@@ -1273,19 +1354,23 @@
   const urnText = u =>
     `${clock(u.remaining)} ${URN_LANE[u.lane] || ''}→${URN_LANE[u.lane === 'yellow' ? 'green' : 'yellow']}`;
   // Rifts have a spawn window; its earliest bound must not look like a guaranteed countdown.
-  // ≈ once a rift was missed: the window is then counted from an unseen one.
-  const riftBand = r => `${r.missed ? '≈' : ''}${clock(r.from)}~${clock(r.to)}`;
-  const campClockText = c =>
-    c.remainingRange ? c.remainingRange.map(clock).join('~') : (c.automatic ? '≈' : '') + clock(c.remaining);
+  //  once a rift was missed: the window is then counted from an unseen one.
+  const riftBand = r => `${clock(r.from)}~${clock(r.to)}`;
+  const campClockText = c => window.JungleScope.timer(c);
   const CURVE_SHORT = tr(
     { early: '초반형', late: '후반형', even: '균형형' },
     { early: 'Early', late: 'Late', even: 'Balanced' }
   );
-  const FIGHT_SHORT = tr({ gun: '무기', spirit: '마법', hybrid: '혼합' }, { gun: 'Weapon', spirit: 'Spirit', hybrid: 'Mixed' });
+  const FIGHT_SHORT = tr(
+    { gun: '무기', spirit: '마법', hybrid: '혼합' },
+    { gun: 'Weapon', spirit: 'Spirit', hybrid: 'Mixed' }
+  );
   const rosters = s => ({
     ours: [s.live?.local?.heroId, ...(s.live?.allies || []).map(a => a.heroId)].filter(Number.isInteger),
     theirs: (s.live?.opponents || []).map(o => o.heroId).filter(Number.isInteger)
   });
+  const powerData = ids => window.PowerCurveUI.data(ids);
+  const powerCard = (ours, theirs, settings = {}) => window.PowerCurveUI.card(ours, theirs, settings);
   // Preparation: the match HUD is up and the clock has not passed 0:15. The app decides it (sticky
   // over recognition flicker); views without that flag fall back to the clock. Hero select (no HUD)
   // keeps the hero picker.
@@ -1323,8 +1408,7 @@
       row(L('양 팀', 'Teams'), L('영웅 인식 중', 'Reading heroes'));
       return;
     }
-    if (laneOpp.length)
-      row(L('전선 상대', 'Lane opp.'), laneOpp.map(id => heroName(id, '?')).join(' · '), 'enemy');
+    if (laneOpp.length) row(L('전선 상대', 'Lane opp.'), laneOpp.map(id => heroName(id, '?')).join(' · '), 'enemy');
     if (a) row(L('적 조합', 'Enemy comp'), [a.them.style, ...curveText(a.them)].join(' · '), 'enemy');
     for (const id of theirs) row(heroName(id, L('적', 'Enemy')), heroShort(id), 'enemy sub');
     if (!theirs.length) row(L('적 팀', 'Enemy team'), L('확인 중', 'Reading'), 'enemy');
@@ -1367,6 +1451,7 @@
       t = a && (enemy ? a.them : a.us);
     if (!ids.length)
       return `<p class="iu-empty">${enemy ? L('적 팀 확인 전', 'Waiting for enemy team') : L('우리 팀 확인 전', 'Waiting for our team')}</p>`;
+    const power = columns && s.settings?.powerCurvePrep !== false && s.settings?.powerCurveIndividuals !== false ? powerData(ids) : null;
     const info = s.intel?.lane || {},
       me = s.live?.local?.heroId,
       near = new Set(enemy ? info.opponents || [] : [me, info.partner]);
@@ -1431,7 +1516,7 @@
             : null;
         // Their threat in the enemy's colour; under it, after a grey 대응, the item that answers it.
         const threat = b?.threats?.[0],
-          answer = threat && itemByName(window.ItemIntel.THREATS[threat.key]?.counters[0]);
+          answer = threat && itemByName(heroCounter(s, window.ItemIntel.THREATS[threat.key]?.counters));
         k = threat
           ? `<span class="pt-k"><em>${esc(threat.ko)}</em>${answer ? `<small class="pt-answer"><i>${L('대응', 'Counter')}</i> ${esc(answer)}</small>` : ''}</span>`
           : '';
@@ -1449,7 +1534,9 @@
         aside: k,
         after: warn,
         tips: enemy && near.has(id),
-        column: columns
+        column: columns,
+        power: power?.heroes.find(hero => hero.id === id),
+        powerSettings: s.settings
       });
     };
     // Both columns keep the same rows (prepLayout), so my lane and its opponents sit side by side:
@@ -1489,7 +1576,7 @@
   function heroMini(
     id,
     base,
-    { side, near = false, mark = '', kind = '', aside = '', after = '', tips = false, column = false } = {}
+    { side, near = false, mark = '', kind = '', aside = '', after = '', tips = false, column = false, power = null, powerSettings = {} } = {}
   ) {
     const g = guide(id);
     if (!g) return '';
@@ -1507,7 +1594,7 @@
       )
       .join('');
     if (column)
-      return `<article class="hm ${side}${near ? ' near' : ''}" data-hero="${id}"><header>${portrait(id, base)}<div class="hm-who"><b>${esc(I18N.name(g))}</b>${kind ? `<small>${esc(kind)}</small>` : ''}</div></header><ol class="hm-sk">${skills}</ol>${idea ? `<p class="hm-idea">${esc(idea)}</p>` : ''}${aside ? `<div class="hm-threat">${aside}</div>` : ''}${core.length ? `<ul class="hm-core">${core.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}${after}</article>`;
+      return `<article class="hm ${side}${near ? ' near' : ''}" data-hero="${id}"><header>${portrait(id, base)}<div class="hm-who"><b>${esc(I18N.name(g))}</b>${kind ? `<small>${esc(kind)}</small>` : ''}</div>${power ? `<div class="power-mini">${PowerCurveUI.individual(power, powerSettings)}</div>` : ''}</header><ol class="hm-sk">${skills}</ol>${idea ? `<p class="hm-idea">${esc(idea)}</p>` : ''}${aside ? `<div class="hm-threat">${aside}</div>` : ''}${core.length ? `<ul class="hm-core">${core.map(c => `<li>${esc(c)}</li>`).join('')}</ul>` : ''}${after}</article>`;
     return `<article class="hm ${side}${near ? ' near' : ''}"><header>${portrait(id, base)}<div class="hm-who"><b>${esc(I18N.name(g))}${
       mark ? ` <i>${mark}</i>` : ''
     }</b>${kind ? `<small>${esc(kind)}</small>` : ''}</div>${aside}</header>${idea ? `<p class="hm-idea">${esc(idea)}</p>` : ''}${
@@ -1527,7 +1614,7 @@
     '공중에서 웅크리기를 두 번 누르면 하강 대시가 나갑니다(활력 0.5칸).',
     '점프 한 번에 첫 벽 점프는 활력(스태미나)을 쓰지 않습니다. 두 번째 벽 점프부터 0.5칸씩.',
     '오르기(턱·난간을 잡고 올라가기) 중에 웅크리기를 누르고 있으면, 다 올라선 뒤 바로 활주(슬라이딩)로 이어져 멈추지 않고 달려 나갑니다.',
-    '지고 있는 팀은 트루퍼·중립 유닛·오브젝트 영혼을 최대 26% 더 받습니다. 뒤처져도 파밍이 답입니다.',
+    '지고 있는 팀은 트루퍼·중립 유닛·오브젝트 영혼을 최대 약 28.5% 더 받습니다. 뒤처져도 파밍이 답입니다.',
     '우리 팀 평균보다 강한 적을 잡으면 처치 보상을 최대 2배 넘게 받습니다.',
     '10분 이후 많이 앞선 영웅이 죽으면 부활 시간이 최대 22초 늘어납니다. 앞설수록 조심.',
     '공중에 뜬 영혼 구슬을 아무도 안 쏘면 1초 뒤 근처 아군에게 갑니다. 근처에 아무도 없으면 그냥 사라집니다.',
@@ -1550,7 +1637,7 @@
     '투자 보너스는 갈래마다 28,800 소울에서 "최대!"가 됩니다. 그 뒤로 그 갈래 아이템은 아이템 자체 효과만 더해 줍니다.',
     '불안정한 균열을 확보하면 그 자리에서 균열 트루퍼 5명이 내려갑니다(뒤처진 팀이면 최대 14명). 체력·피해가 2배 이상인 대신 영혼은 주지 않으니, 확보한 팀은 같이 밀고 들어가세요.',
     '불안정한 균열 구역 안에 있으면 미니맵에 위치가 드러납니다. 구역 밖에서 모였다가 한꺼번에 들어가세요.',
-    '뒤처진 팀은 불안정한 균열 구역 안에서 저항 보너스를 받습니다. 순자산이 15% 뒤처지면 최대치이고, 첫 균열 약 20%에서 30분 40%까지 커집니다. 질수록 균열에서 싸우세요.'
+    '뒤처진 팀은 불안정한 균열 점령 속도와 트루퍼 수 보너스를 받습니다. 순자산 격차 20%에서 최대입니다. 균열 저항 보너스는 없어졌으니 무리하게 진입하지 마세요.'
   ];
   // The same tips in the game's English terms, for the English overlay (same order).
   const GAME_TIPS_EN = [
@@ -1561,7 +1648,7 @@
     'Press crouch twice in the air to down dash (0.5 Stamina).',
     'Your first wall jump per jump costs no Stamina. Each one after that costs 0.5.',
     "Hold crouch while you Mantle and you'll Slide as soon as you're up, without losing speed.",
-    'The losing team gets up to 26% more Souls from Troopers, neutrals and objectives. When behind, farm.',
+    'The losing team gets up to about 28.5% more Souls from Troopers, neutrals and objectives. When behind, farm.',
     "Killing an enemy stronger than your team's average pays up to more than double the bounty.",
     'After 10 min, a hero far ahead waits up to 22s longer to respawn. The further ahead, the more careful.',
     "If nobody shoots a floating Soul orb, it goes to a nearby ally after 1s. With no one nearby, it's lost.",
@@ -1584,31 +1671,51 @@
     'Investment reaches "Max!" at 28,800 Souls in a category. After that, items in it add only their own effects.',
     'Securing the Unstable Rift sends 5 Rift Troopers down from it (up to 14 if your team is behind). They have double or more health and damage but give no Souls, so push in with them.',
     'Anyone inside the Unstable Rift zone shows on the minimap. Group up outside it, then go in together.',
-    'The team behind gets a resist bonus inside the Unstable Rift zone. It is full at 15% net worth behind and grows from about 20% at the first Rift to 40% at 30 min. The further behind, the more the Rift is worth fighting.'
+    'The trailing team gets Unstable Rift claim speed and Trooper bonuses, full at a 20% net worth deficit. Rift resistance was removed, so do not enter expecting extra protection.'
   ];
-  // A tip that changes every 7 s, taking turns: the hero's own (plan, spikes, match statistics,
-  // skill order), then a game mechanic. `phase` keeps only that phase's plan line; `max` drops long ones.
-  function tipFor(heroId, { phase, max = 200 } = {}) {
+  // Rotate in the existing space every 12 s: lane counters, own hero, other enemies,
+  // and general mechanics. These are matchup reminders, never detected-cast alerts.
+  function tipFor(heroId, { phase, max = 200, state } = {}) {
     // English tips run about 1.9 times the Korean length in the same width.
     const en = I18N.foreign,
       limit = en ? Math.round(max * 1.9) : max;
-    const k = Math.floor(Date.now() / 7000),
-      plans = en ? { early: 'Laning:', mid: 'Mid game:', late: 'Late game:' } : { early: '라인전:', mid: '중반:', late: '후반:' },
+    const k = Math.floor(Date.now() / 12000),
+      plans = en
+        ? { early: 'Laning:', mid: 'Mid game:', late: 'Late game:' }
+        : { early: '라인전:', mid: '중반:', late: '후반:' },
       own = ((en ? window.HERO_TIPS_EN : window.HERO_TIPS)?.[heroId] || []).filter(
         t =>
-          t.length <= limit && !(phase && Object.entries(plans).some(([p, label]) => p !== phase && t.startsWith(label)))
+          t.length <= limit &&
+          !(phase && Object.entries(plans).some(([p, label]) => p !== phase && t.startsWith(label)))
       ),
       general = (en ? GAME_TIPS_EN : GAME_TIPS).filter(t => t.length <= limit);
-    // Each list steps through its own order (a stride coprime to its length), so every tip comes up.
-    const pick = xs => xs[(Math.floor(k / 2) * 7919) % xs.length];
-    if (own.length && (k % 2 === 0 || !general.length)) {
+    const counterData = (en ? window.HERO_COUNTER_TIPS_EN : window.HERO_COUNTER_TIPS) || {},
+      enemies = [...new Set((state?.live?.opponents || []).map(o => o.heroId))].filter(Number.isInteger),
+      lane = new Set(phase === 'early' ? state?.intel?.lane?.opponents || [] : []),
+      counterLines = ids => [...new Set(ids.flatMap(id => counterData[id] || []))].filter(t => t.length <= limit),
+      laneTips = counterLines(enemies.filter(id => lane.has(id))),
+      enemyTips = counterLines(enemies.filter(id => !lane.has(id))),
+      queues = [
+        { kind: 'counter', tips: laneTips },
+        { kind: 'own', tips: own },
+        { kind: 'counter', tips: enemyTips },
+        { kind: 'general', tips: general }
+      ].filter(q => q.tips.length);
+    if (!queues.length) return null;
+    const queue = queues[k % queues.length],
+      picked = queue.tips[Math.floor(k / queues.length) % queue.tips.length];
+    if (queue.kind !== 'general') {
       // Chinese uses a full-width colon after the label.
-      const t = I18N.tr(pick(own)),
+      const t = I18N.tr(picked),
         m = /: |：/.exec(t),
         at = m ? m.index : -1;
-      return { head: at > 0 ? t.slice(0, at) : L('팁', 'Tip'), text: at > 0 ? t.slice(at + m[0].length) : t };
+      const head = at > 0 ? t.slice(0, at) : L('팁', 'Tip');
+      return {
+        head: queue.kind === 'counter' ? `${L('상대 대응', 'Counter')} · ${head}` : head,
+        text: at > 0 ? t.slice(at + m[0].length) : t
+      };
     }
-    return general.length ? { head: L('게임 팁', 'Game tip'), text: I18N.tr(pick(general)) } : null;
+    return { head: L('게임 팁', 'Game tip'), text: I18N.tr(picked) };
   }
   // A lane opponent's ultimate coming in: when its net worth first passes the unlock, an alert for
   // a while. Enemies outside my lane are left out, and an ultimate already in when first seen is
@@ -1675,17 +1782,85 @@
     };
     return one(a.us, 'ally', L('아군', 'Allies')) + one(a.them, 'enemy', L('적군', 'Enemies'));
   }
-  function spawnBands(s) {
-    if (!shown(s, 'spawns')) return '';
-    const secs = s.live?.seconds;
+  // One row per distinct deadline. A range represents an observed or estimated window.
+  function upcomingSpawns(s) {
+    const j = s.jungle || {};
+    const now = Number.isFinite(j?.seconds) ? j.seconds :
+      (!s.live?.stale && s.live?.playing ? s.live.seconds : null);
+    if (!Number.isFinite(now) || now < 0 || j.expanded || s.brawl?.on || s.live?.shopOpen ||
+        s.skillHover || s.mapTargeting || !window.MinimapResources?.fresh(s)) return '';
+    const deadlines = new Map();
+    const onMap = s.minimapDrawnTimers || [];
+    function add(name, start, end = start, estimated = false, first = false) {
+      if (!Number.isFinite(start) || !Number.isFinite(end) || end <= now || (!first && start > now + 300) || start > end) return;
+      const key = [start,end,estimated].join('/');
+      if (!deadlines.has(key)) deadlines.set(key,{start,end,estimated,names:new Set()});
+      deadlines.get(key).names.add(name);
+    }
+    if (shown(s,'spawns')) {
+      const policy = window.MinimapResources;
+      if (j.snacksEnabled !== false) {
+        add(L('치유 간식','Healing Snack'),policy.FIRST.snack);
+      }
+      if (j.enabled !== false) {
+        add(L('상자','Crates'),policy.FIRST.crate);
+        add(L('기운의 파편','Power-up'),(Math.floor(now/300)+1)*300);
+        const names = {weak:L('소형 캠프','Small camps'),medium:L('중형 캠프','Medium camps'),
+          strong:L('대형 캠프','Large camps'),vault:L('영혼 슬롯머신',"Sinner's Sacrifice")};
+        for (const camp of j.camps || []) {
+          // First spawns are fixed schedules, independent of map visibility/recognition.
+          // Keep even the 8-minute first spawn visible from the start of the match.
+          const first = Number.isFinite(camp.rule?.first) ? camp.rule.first :
+            camp.state === 'first' && Number.isFinite(camp.remaining) ? now + camp.remaining : null;
+          if (names[camp.kind] && Number.isFinite(first))
+            add(names[camp.kind],first,first,false,true);
+        }
+      }
+    }
+    const o = s.intel?.objectives;
+    if (shown(s,'objectives') && o?.known) {
+      if (!onMap.includes('boss') && o.midboss?.state === 'respawn' && Number.isFinite(o.midboss.remaining)) add(L('중앙 보스','Mid-Boss'),now+o.midboss.remaining);
+      if (!onMap.includes('rift') && o.rift) add(L('균열','Rift'),o.rift.from,o.rift.to);
+      if (!onMap.includes('urn') && Number.isFinite(o.urn?.at)) {
+        const next = o.urn.at === now ? now+(o.rules?.urn?.interval || 300) : o.urn.at;
+        add(L('영혼 단지','Soul Urn'),next,next,true);
+      }
+    }
+    if (!deadlines.size) return '';
+    // Keep the central HUD narrow without wrapping full resource names into a tall panel.
+    const shortNames = new Map([
+      [L('치유 간식','Healing Snack'),L('간식','Snack')],
+      [L('기운의 파편','Power-up'),L('파편','Buff')],
+      [L('소형 캠프','Small camps'),L('소형','Small')],
+      [L('중형 캠프','Medium camps'),L('중형','Medium')],
+      [L('대형 캠프','Large camps'),L('대형','Large')],
+      [L('영혼 슬롯머신',"Sinner's Sacrifice"),L('슬롯','Slots')],
+      [L('중앙 보스','Mid-Boss'),L('보스','Boss')],
+      [L('영혼 단지','Soul Urn'),L('단지','Urn')],
+    ]);
+    const timeRange = (a,b) => a === b ? clock(a) : clock(a)+'–'+clock(b);
+    const rows = [...deadlines.values()].sort((a,b)=>a.start-b.start || a.end-b.end);
+    const body = rows.map(({start,end,estimated,names})=>{
+      const prefix = estimated ? '~' : '';
+      const left = start <= now && end > now ? '≤'+clock(end-now) : prefix + timeRange(start-now,end-now);
+      const full = [...names].join(' · ');
+      const short = [...names].map(name=>shortNames.get(name)||name).join('·');
+      return `<tr><td data-countdown>${left}</td><td aria-label="${esc(full)}" title="${esc(full)}">${esc(short)}</td></tr>`;
+    });
+    return `<aside class="upcoming-spawns" data-tooltip-region><table aria-label="${L('남은 시간','Time left')}"><tbody>${body.join('')}</tbody></table></aside>`;
+  }
+  function spawnBands(s, explicitCountdown = false) {
+    const showSpawns = shown(s, 'spawns');
+    if (!showSpawns && !shown(s, 'objectives')) return '';
+    const secs = Number.isFinite(s.jungle?.seconds) ? s.jungle.seconds : s.live?.seconds;
     if (!Number.isFinite(secs))
-      return `<div class="fg-spawns" data-pv="spawns">${L('경기 시간 확인 중', 'Reading match time')}</div>`;
-    // The next two spawn times (one row per time: camps, crates, bridge buffs, urns), and the rift,
-    // in time order. The rift opens somewhere in its window, so it says by when.
+      return showSpawns ? `<div class="fg-spawns" data-pv="spawns">${L('경기 시간 확인 중', 'Reading match time')}</div>` : '';
+    // Three upcoming events. Simultaneous spawns share one row, preserving their real
+    // schedule. The minimap draws the snack and crate first-spawn countdowns.
     const o = shown(s, 'objectives') && s.intel?.objectives?.known ? s.intel.objectives : null,
       due = new Map(),
       add = (t, what) => t > secs && due.set(t, [...(due.get(t) || []), what]);
-    for (const [t, what] of SPAWNS) add(t, what);
+    for (const [t, what] of SPAWNS) if (t !== 150 && t !== 180) add(t, what);
     for (let t = Math.max(900, (Math.floor(secs / 300) + 1) * 300); t <= secs + 600; t += 300)
       add(t, L('기운의 파편', 'Power-up'));
     // Which way the next urn runs: the HUD's top bar (top-bar.cjs, around a spawn), else the urn
@@ -1704,50 +1879,67 @@
       out = way && !(urn.remaining > 0),
       urnAt = o?.urn ? o.urn.at : urn?.remaining > 0 ? Math.round(secs + urn.remaining) : null,
       ownRow = way && !out && urnAt > secs;
-    if (urnAt && !ownRow) add(urnAt, L('영혼 단지', 'Soul Urn'));
+    if (urnAt > secs) add(urnAt, L('영혼 단지', 'Soul Urn') + (ownRow ? way : ''));
     if (o?.urn) add(o.urn.at + o.rules.urn.interval, L('영혼 단지', 'Soul Urn'));
     const left = t => clock(Math.max(0, t - Math.floor(secs))),
-      row = (at, what) => ({ at, cls: '', time: clock(at), when: L(`${left(at)} 뒤`, `in ${left(at)}`), what });
-    const rows = [...[...due].map(([at, what]) => row(at, what.join(' · '))), ...(ownRow ? [row(urnAt, L('영혼 단지', 'Soul Urn') + way)] : [])]
+      row = (at, what) => ({ at, cls: '', time: clock(at), when: left(at), what });
+    const rows = [
+      ...[...due].map(([at, what]) => row(at, [...new Set(what)].join(' · ')))
+    ]
       .sort((a, b) => a.at - b.at)
-      .slice(0, out ? 1 : 2);
+      .slice(0, showSpawns ? 3 : 0);
     const r = o?.rift;
     if (r)
       rows.push({
         at: r.to,
         cls: 'rift',
         time: `~${clock(r.to)}`,
-        when: L(`${left(r.to)} 안에`, `within ${left(r.to)}`),
+        when: `~${left(r.to)}`,
         what: L('불안정한 균열', 'Unstable Rift')
       });
     // An urn already out: its way on a row of its own, first, in place of the second spawn row.
-    if (out) rows.push({ at: secs, cls: 'urn', time: L('지금', 'Now'), when: '', what: L('영혼 단지', 'Soul Urn') + way });
+    if (out && showSpawns)
+      rows.push({ at: secs, cls: 'urn', time: L('지금', 'Now'), when: '', what: L('영혼 단지', 'Soul Urn') + way });
+    if (!rows.length) return '';
     // The soonest row is highlighted, the rift too when it comes first.
     return `<div class="fg-spawns" data-pv="spawns">${rows
       .sort((a, b) => a.at - b.at)
+      .slice(0, 3)
       .map(
         (x, i) =>
-          `<div class="${[x.cls, i === 0 && 'next'].filter(Boolean).join(' ')}"><time>${esc(x.time)}</time><span>${esc(x.when)}</span><b>${esc(x.what).replace('\u0001', wayHtml)}</b></div>`
+          `<div class="${[x.cls, i === 0 && 'next'].filter(Boolean).join(' ')}"${x.cls === 'rift' ? ' data-pv="objectives"' : ''}><time>${esc(x.time)}</time><span>${esc(explicitCountdown && x.when ? L(`${x.when} 뒤`, `${x.when} left`) : x.when)}</span><b>${esc(x.what).replace('\u0001', wayHtml)}</b></div>`
       )
       .join('')}</div>`;
+  }
+  function soulUnitValues(s) {
+    const seconds = Number.isFinite(s.jungle?.seconds) ? s.jungle.seconds : s.live?.seconds;
+    if (s.brawl?.on || s.prepOpen || !shown(s, 'soulValues') || !Number.isFinite(seconds) || seconds < 0 || !window.SoulValues?.unit) return '';
+    const rows = [
+      ['trooper', L('트루퍼', 'Trooper')], ['small', L('소형 정글 몬스터', 'Small haunt')],
+      ['crate', L('일반 상자', 'Crate')], ['medium', L('중형 정글 몬스터', 'Medium haunt')],
+      ['toughCrate', L('단단한 상자', 'Tough crate')], ['large', L('대형 정글 몬스터', 'Large haunt')]
+    ];
+    return `<aside class="fg-unit-values" data-pv="soulValues" aria-label="${L('1기당 기본 영혼', 'Base souls per unit')}" title="${L('1기당 기본 영혼 · 분배와 역전 보너스 제외 · 일반 상자는 영혼이 나왔을 때의 양', 'Base souls per unit, before sharing and comeback bonuses. Crate value applies when souls drop.')}">${rows.map(([kind, name]) => `<p><span>${esc(name)}</span><b>${SoulValues.unit(kind, seconds)}</b></p>`).join('')}</aside>`;
   }
   // The team soul gap and the trailing team's comeback bonus (top-bar.cjs), in a box of its own under
   // the next-spawn panel (or where that panel would be when it is off), so it never covers the panel.
   // Approximate: the top bar's totals are rounded to 1k.
-  function soulsBox(s) {
+  function soulsBox(s, showBonus = true) {
     const g = shown(s, 'topBar') ? s.topBar?.souls : null;
     if (!g) return '';
     const k = n => (n < 1000 ? String(n) : `${(n / 1000).toFixed(n < 100000 ? 1 : 0).replace(/\.0$/, '')}K`),
-      bonus = g.behind ? Math.round(g.comeback * 100) : 0;
+      bonus = showBonus && g.behind ? Math.round(g.comeback * 100) : 0;
     return !g.behind
       ? `<div class="fg-souls" data-pv="topBar">${L('영혼 거의 동률', 'Souls about even')}</div>`
-      : `<div class="fg-souls ${g.behind === 'us' ? 'behind' : 'ahead'}" data-pv="topBar">${L('영혼', 'Souls')} <b>≈${g.behind === 'us' ? '−' : '+'}${k(Math.abs(g.gap))}</b> (${Math.max(1, Math.round(g.share * 100))}%)${
-          bonus ? ` · <em>${g.behind === 'us' ? L(`역전 보너스 ≈${bonus}%`, `Comeback bonus ≈${bonus}%`) : L(`적 역전 보너스 ≈${bonus}%`, `Enemy comeback ≈${bonus}%`)}</em>` : ''
+      : `<div class="fg-souls ${g.behind === 'us' ? 'behind' : 'ahead'}" data-pv="topBar">${L('영혼', 'Souls')} <b>${g.behind === 'us' ? '−' : '+'}${k(Math.abs(g.gap))}</b> (${Math.max(1, Math.round(g.share * 100))}%)${
+          bonus
+            ? ` · <em>${g.behind === 'us' ? L(`역전 보너스 ${bonus}%`, `Comeback bonus ${bonus}%`) : L(`적 역전 보너스 ${bonus}%`, `Enemy comeback ${bonus}%`)}</em>`
+            : ''
         }</div>`;
   }
   // Holding Tab: what the comeback rules give right now, at the top centre (deadlock.wiki Souls and Soul
   // Urn, patch notes 06-30 to 09-16-2026). The trailing team's rift and urn bonuses scale with
-  // `comeback` (full at 15% behind); the resist cap is 10% + 1%/min up to 40% at 30:00; Rift Troopers
+  // `comeback` (rift: full at 20% behind; urn: 15%); the resist cap is 10% + 1%/min up to 40% at 30:00; Rift Troopers
   // go from 5 to 14; the urn runner sprints up to +5 m/s; the claiming timer and the rift and urn soul
   // bonuses scale too, with no published numbers. The kill and catch-up rules apply either way.
   function comebackBox(s) {
@@ -1755,49 +1947,63 @@
     if (!g) return '';
     const mins = Math.max(0, (s.live?.seconds || 0) / 60),
       c = g.behind ? g.comeback : 0,
+      urn = g.behind ? (g.urnComeback ?? g.comeback) : 0,
       them = g.behind === 'them',
       pct = Math.round(c * 100);
     // Head: whose bonus and how much of the full one, with a bar. Then a grid of what it gives now:
-    // resist (bullet and spirit in the rift zone, 35 m; debuff resist too on the urn runner), Rift
+    // No rift resist since Nov 30; urn runner resist is unchanged. Rift
     // Troopers, the claiming timer (no published values), the urn runner's sprint, and the extra souls
     // from farming and objectives (plus a comeback share of the rift and urn rewards).
-    const head = !c
-      ? `<header><b>${L('역전 보너스 없음', 'No comeback bonus')}</b><em>${L('거의 동률', 'About even')}</em></header>`
-      : `<header><b>${them ? L('적 역전 보너스', 'Enemy comeback bonus') : L('우리 역전 보너스', 'Our comeback bonus')}</b><em>≈${pct}%</em></header><i class="cb-bar"><i style="width:${pct}%"></i></i>`;
-    let grid = '';
-    if (c) {
-      const resist = Math.round(c * Math.min(40, 10 + mins)),
-        cell = (label, value, sub = '') => `<div><small>${label}</small><b>${value}</b>${sub ? `<small>${sub}</small>` : ''}</div>`;
-      grid = `<div class="cb-grid">${[
-        cell(L('균열 저항', 'Rift resist'), `≈${resist}%`),
-        cell(L('균열 트루퍼', 'Rift troopers'), L(`${Math.round(5 + c * 9)}명`, String(Math.round(5 + c * 9)))),
-        cell(L('균열 점령', 'Rift claim'), L('유리', 'Faster')),
-        cell(L('단지 질주', 'Urn sprint'), `+${(c * 5).toFixed(1).replace(/\.0$/, '')}<i>m/s</i>`),
-        cell(L('단지 저항', 'Urn resist'), `≈${resist}%`, L('디버프 포함', 'debuff too')),
-        cell(L('추가 영혼', 'Extra souls'), g.income ? `+${g.income}%` : '—', L('균열·단지도', 'rift/urn too'))
-      ].join('')}</div>`;
-    }
+    const head = `<header><b>${!c ? L('역전 보너스 없음', 'No comeback bonus') : them ? L('적 역전 보너스', 'Enemy comeback bonus') : L('아군 역전 보너스', 'Our comeback bonus')}</b><em>${pct}%</em></header>`,
+      resist = Math.round(urn * Math.min(40, 10 + mins)),
+      cell = (label, value) => `<p class="cb-value"><span>${label}</span><b>${value}</b></p>`,
+      group = (title, rows) => `<div class="cb-group"><h5>${title}</h5>${rows.join('')}</div>`,
+      grid = [
+        group(L('불안정한 균열', 'Unstable rift'), [
+          cell(L('균열 내 피해 저항', 'Damage resist in rift'), '0%'),
+          cell(L('생성 트루퍼 수', 'Troopers spawned'), I18N.count(Math.round(5 + c * 9), '명', '')),
+          cell(L('점령 속도', 'Claim speed'), c ? L('유리', 'Faster') : '—')
+        ]),
+        group(L('단지 운반', 'Urn runner'), [
+          cell(L('보유 이동 속도', 'Carrier sprint speed'), `+${(urn * 5).toFixed(1).replace(/\.0$/, '')}<i>m/s</i>`),
+          cell(L('보유 시 피해 저항', 'Carrier damage resist'), `${resist}%`)
+        ]),
+        group(L('영혼', 'Souls'), [cell(L('추가 영혼', 'Extra souls'), g.income ? `${g.incomeEstimated ? '≈' : ''}+${g.income}%` : '—')])
+      ].join('');
     // Always on, either way: kills on richer heroes, the team's two poorest, and what any urn runner gets.
-    const rule = (k, v) => `<p><b>${k}</b>${v}</p>`;
-    return `<section class="fg-comeback ${c ? (them ? 'ahead' : 'behind') : ''}">${head}${grid}<div class="cb-rules">${[
-      rule(L('처치', 'Kills'), L('부자 영웅 +127% · 부활 +6~22초', 'richer: +127% · respawn +6-22 s')),
-      rule(L('하위 2명', '2 poorest'), L('팀 수입 2.5·1.5% + 역전 영혼 70%', 'team income 2.5/1.5% + 70% comeback')),
-      rule(L('단지 운반', 'Urn runner'), L('이동 +2 · 대시 +10% · 둔화 저항 100%', 'move +2 · dash +10% · slow resist 100%'))
+    const rule = (k, v, detail = '') => `<div class="cb-rule"${detail ? ` title="${esc(detail)}"` : ''}><span class="cb-rule-label">${k}</span><span class="cb-rule-details">${v}</span></div>`;
+    return `<section class="fg-comeback ${c ? (them ? 'ahead' : 'behind') : ''}">${head}${grid}<div class="cb-rules"><h5>${L('상시 규칙', 'Standing rules')}</h5>${[
+      rule(L('영혼이 더 많은 <span class="enemy">적</span> 처치 시', 'Kill a richer <span class="enemy">enemy</span>'), L('추가 처치 보상<br>적 평균 초과 <b>0~20%</b>에 따라 부활 지연', 'Extra kill bounty<br>Respawn penalty ramps at <b>0–20%</b> richer')),
+      rule(L('<span class="ally">아군</span> 하위 2명', 'Our 2 poorest <span class="ally">allies</span>'), L('<b>8분부터</b> 팀 수입 <b>2.5%·1.5%</b><br>조건부 역전 추가분 <b>0~80%</b> 분배', '<b>From 8 min</b>: team income <b>2.5% / 1.5%</b><br>Conditional <b>0–80%</b> comeback share'), L('초당 팀 영혼 수입 기준이며 역전 영혼 배율도 적용됩니다. 자기 팀 평균보다 부유한 아군의 역전 추가분 중 0~80%를 하위 2명에게 재분배합니다. 팀 평균에서 0%, 평균보다 20% 부유하면 80%입니다.', 'Based on team souls earned per second, with the comeback multiplier also applied. An ally above their own team average redirects 0–80% of comeback Souls to the two poorest allies: 0% at the team average, 80% at 20% richer.')),
+
     ].join('')}</div></section>`;
+  }
+  // Normal play uses the Figma's compact 2-column facts above the minimap.
+  // Keep the team's own bonus percentage secondary; the actionable values come first.
+  function compactBonus(s, timers) {
+    const g = shown(s, 'topBar') ? s.topBar?.souls : null;
+    if (!g) return timers;
+    const c = g.behind ? g.comeback : 0,
+      urn = g.behind ? (g.urnComeback ?? g.comeback) : 0,
+      resist = Math.round(urn * Math.min(40, 10 + Math.max(0, s.live?.seconds || 0) / 60)),
+      troops = Math.round(5 + c * 9),
+      cell = (label, value) => `<div><span>${label}</span><b>${value}</b></div>`;
+    return `<section class="fg-bonus-compact ${g.behind === 'us' ? 'behind' : 'ahead'}" data-pv="topBar"><h4>${!c ? L('역전 보너스 없음', 'No comeback bonus') : g.behind === 'them' ? L('적 역전 보너스', 'Enemy comeback bonus') : L('우리 역전 보너스', 'Our comeback bonus')}</h4><div class="cb-mini-grid">${[
+      cell(L('균열 저항', 'Rift resist'), '0%'),
+      cell(L('단지 질주', 'Urn sprint'), `+${(urn * 5).toFixed(1).replace(/\.0$/, '')}<i>m/s</i>`),
+      cell(L('균열 트루퍼', 'Rift troopers'), L(`${troops}명(+${troops - 5}명)`, `${troops} (+${troops - 5})`)),
+      cell(L('단지 저항', 'Urn resist'), `${resist}%`),
+      cell(L('균열 점령', 'Rift claim'), c ? L('유리', 'Faster') : '—'),
+      cell(L('추가 영혼', 'Extra souls'), g.income ? `${g.incomeEstimated ? '≈' : ''}+${g.income}%` : '—')
+    ].join(
+      ''
+    )}</div><div class="cb-mini-foot"><b>${g.gap > 0 ? '+' : g.gap < 0 ? '−' : ''}${kSouls(Math.abs(g.gap)).replace(/\.0k$/, 'K').toUpperCase()}</b><small>${L('최대치 대비', 'Of full bonus')} ${Math.round(c * 100)}%</small></div>${timers}</section>`;
   }
   // The farming priority and a game tip, bottom centre left (Figma Frame 23 on every in-game screen,
   // the late Tab board included).
-  function farmingBox(s) {
-    const tip = shown(s, 'tip')
-        ? tipFor(s.live?.local?.heroId, { phase: window.MatchPhase?.of(s.live?.seconds).key, max: 90 })
-        : null,
-      plan = (s.coach || []).find(c => c.id === 'plan'),
-      priority =
-        typeof plan?.priority === 'string'
-          ? plan.priority
-          : L('라인 푸시→영혼 슬롯머신→정글 캠프→상자', "Push lane→Sinner's Sacrifice→camps→crates");
-    if (!shown(s, 'route') && !tip) return '';
-    return `<section class="fg-farming" data-figma="42:148">${shown(s, 'route') ? `<div data-pv="route"><small>${L('파밍 우선순위', 'Farming priority')}</small><b>${esc(priority)}</b></div>` : ''}${tip ? `<div data-pv="tip"><small>${esc(tip.head)}</small><p>${esc(tip.text)}</p></div>` : ''}</section>`;
+  function farmingBox(s, key = 'tip') {
+    const tip = shown(s, key) ? tipFor(s.live?.local?.heroId, { phase: window.MatchPhase?.of(s.live?.seconds).key, max: 90, state: s }) : null;
+    return tip ? `<section class="fg-farming merged-help" data-figma="42:148">${key === 'boardTip' ? '' : `<h4>${L('도움말 · 상황 대응', 'Help · counters')}</h4>`}<div data-pv="${key}"><small>${esc(tip.head)}</small><p>${esc(tip.text)}</p></div></section>` : '';
   }
   // Street Brawl: my hero's tier in the mode and the items most taken with it (picked from the draft
   // at each round's start), with how often and how they win. Nothing until the stats are in.
@@ -1806,19 +2012,22 @@
       h = s.brawl?.on && Number.isInteger(id) ? s.brawl.stats?.heroes?.[id] : null;
     if (!h) return '';
     const catalog = window.ITEM_CATALOG || [],
-      items = (s.brawl.stats.mine || [])
-        .slice(0, 6)
+      stats = s.brawl.stats,
+      mine = stats.mine || [],
+      source = mine.length ? mine : stats.fallback || [],
+      items = source
         .map(i => ({ ...i, it: catalog.find(c => c.id === i.id) }))
         .filter(i => i.it)
-        .map(
-          i =>
-            `<div class="fg-brawl-item"><span class="sel-rank t${i.tier}"><b>${i.tier}</b></span><img src="ui/${esc(i.it.file)}" alt=""><b>${esc(itemName(i.id))}</b><span>${pct1(i.winRate, 0)}%<small>${L(`선택 ${pct1(i.pickRate, 0)}%`, `taken ${pct1(i.pickRate, 0)}%`)}</small></span></div>`
-        )
-        .join('');
+        .sort((a,b) => (a.rank || Infinity) - (b.rank || Infinity))
+        .slice(0, 10)
+        .map(i =>
+          `<div class="fg-brawl-item" data-item="${i.id}"><span class="fg-brawl-rank">${i.rank || '–'}</span><img src="ui/${esc(i.it.file)}" alt=""><b>${esc(itemName(i.id))}</b><span class="fg-brawl-grade t${i.tier}">${TIER_LETTER[i.tier-1] || '–'}</span><span class="fg-brawl-pick">${pct1(i.pickRate,0)}%</span></div>`
+        ).join('');
     return `<div class="fg-brawl" data-pv="brawl"><div class="fg-row"><b>${esc(L(`난투 · ${heroName(id)}`, `Brawl · ${heroName(id)}`))}</b><span>${L(`${h.tier}티어 · 승률 ${pct1(h.winRate)}%`, `Tier ${h.tier} · ${pct1(h.winRate)}% win`)}</span></div>${
-      items ? `<p class="fg-brawl-h">${L('자주 고르는 아이템 · 승률', 'Most taken items · win rate')}</p>${items}` : ''
+      items ? `<div class="fg-brawl-h"><b>${L('아이템 · 픽률 순', 'Items · pick rate rank')}</b><span>${mine.length ? L('내 영웅 기준', 'My hero') : L('전체 영웅 기준', 'All heroes')}</span></div><div class="fg-brawl-items">${items}</div>` : ''
     }</div>`;
   }
+
   // Street Brawl item draft: a bar on each offered item with its pick-rate tier (S to D), the item and
   // its one-line summary (ui/item-brief.js), and its pick rank among my hero's items; numbers from few
   // games or from every hero are flagged (no pick is marked best: the user asked for none, 2026-10-29). Where: above each
@@ -1827,9 +2036,12 @@
   // on it.
   const DRAFT_PLACE = { left: [-0.4, 0.455], center: [0, 0.255], right: [0.395, 0.47] };
   const TIER_LETTER = ['S', 'A', 'B', 'C', 'D'];
-  const draftFlag = c =>
+  const draftFlag = (c, status) =>
     !c.tier
-      ? L('기록 없음', 'No games')
+      ? status === 'error' ? L('통계 연결 실패 · 재시도 중', 'Stats unavailable · retrying')
+        : status === 'offline' ? L('온라인 통계 꺼짐', 'Online stats off')
+        : status === 'ready' || status === 'empty' ? L('집계된 기록 없음', 'No sampled games')
+        : L('통계 불러오는 중', 'Loading stats')
       : c.scope === 'all'
         ? L('전체 영웅 기준', 'All heroes')
         : c.few
@@ -1841,70 +2053,73 @@
     return `<div class="fg-draft" data-pv="brawl">${d.cards
       .map(c => {
         const [dx, y] = DRAFT_PLACE[c.pos],
-          flag = draftFlag(c),
+          flag = draftFlag(c, s.brawl.statsStatus || (s.brawl.stats ? 'ready' : 'loading')),
           brief = window.ITEM_BRIEF?.[c.id];
         return `<div class="fg-draft-card${c.tier ? ` t${c.tier}` : ''}" style="left:calc(50% + ${dx * 100}vh);top:${y * 100}vh"><span class="fg-draft-tier">${
           c.tier ? TIER_LETTER[c.tier - 1] : '–'
         }</span><div class="fg-draft-text"><b>${esc(itemName(c.id))}${flag ? `<em class="rough">${flag}</em>` : ''}</b>${
           brief ? `<p>${esc(brief)}</p>` : ''
-        }</div>${
-          c.rank ? `<span class="fg-draft-rank">${c.rank}/${c.of}</span>` : ''
-        }</div>`;
+        }</div>${c.rank ? `<span class="fg-draft-rank">${c.rank}/${c.of}</span>` : ''}</div>`;
       })
       .join('')}</div>`;
   }
+  // Observe even with Tab/the shop open or the display switched off. Once confirmed,
+  // missing soul reads cannot make the completed strip reappear. Match clock/roster changes reset it.
+  let portraitUltClock = { last: null, roster: null, allAt: null };
+  function observePortraitProgress(s) {
+    const secs = s.live?.seconds;
+    if (!Number.isFinite(secs) || !s.live?.playing || s.brawl?.on || s.heroSelect || s.prepOpen) {
+      portraitUltClock = { last: null, roster: null, allAt: null };
+      return false;
+    }
+    if (portraitUltClock.last !== null && secs < portraitUltClock.last)
+      portraitUltClock = { last: null, roster: null, allAt: null };
+    portraitUltClock.last = secs;
+    const slots = portraitSlots(s);
+    // Normal games have six unique heroes per side. Partial recognition must not start the timer.
+    if (!s.live.stale && slots.length === 12 && new Set(slots.map(p => p.heroId)).size === 12) {
+      const roster = slots.map(p => `${p.side}:${p.index}:${p.heroId}`).sort().join('|');
+      if (portraitUltClock.roster !== roster)
+        portraitUltClock = { last: secs, roster, allAt: null };
+      const souls = soulsMap(s);
+      if (portraitUltClock.allAt === null && slots.every(p => window.SoulLevels?.progress(souls.get(p.heroId))?.ult.unlocked))
+        portraitUltClock.allAt = secs;
+    }
+    return portraitUltClock.allAt === null || secs - portraitUltClock.allAt < 60;
+  }
+  // SoulLevels counts ability unlocks, not upgrade points or an ultimate's cooldown.
+  // Move the laning summary out of the left panel and next to the actual hero portraits.
+  function portraitProgress(s) {
+    if (!observePortraitProgress(s) || !shown(s, 'ults') || !window.MatchPhase?.of(s.live?.seconds).laning ||
+        !s.live?.playing || s.live.stale || s.brawl?.on || s.prepOpen || s.heroSelect ||
+        s.live.shopOpen || (s.mode && s.mode !== 'compact')) return '';
+    const souls = soulsMap(s),
+      scale = Math.max(0.5, Math.min(1.5, (s.settings?.hudScale || 100) / 100)),
+      badges = portraitSlots(s).map(slot => {
+        const worth = souls.get(slot.heroId);
+        if (!Number.isFinite(worth) || worth < (window.HERO_META?.start || 0)) return '';
+        const p = window.SoulLevels?.progress(worth);
+        if (!p || !p.unlocks || slot.cx <= 0 || slot.cx >= 1) return '';
+        const count = p.unlocks === 1 ? L('능력 1개', '1 ability') : L(`능력 ${p.unlocks}개`, `${p.unlocks} abilities`),
+          ult = p.ult.unlocked ? L('궁 해금', 'Ult unlocked') : L('궁 미해금', 'Ult locked'),
+          pips = [1, 2, 3].map(n => `<i class="pg-pip${n <= Math.min(3, p.unlocks) ? ' on' : ''}" aria-hidden="true"></i>`).join('');
+        return `<div class="fg-portrait-progress${p.ult.unlocked ? ' has-ult' : ''}" data-hero="${slot.heroId}" data-side="${slot.side}" data-slot="${slot.index}" data-unlocks="${p.unlocks}" data-ult="${p.ult.unlocked}" role="img" style="left:${(slot.cx * 100).toFixed(4)}%;top:${(14 * scale).toFixed(2)}vh" aria-label="${esc(heroName(slot.heroId))} · ${esc(count)} · ${esc(ult)}">${pips}<i class="pg-ult${p.ult.unlocked ? ' on' : ''}" aria-hidden="true"></i></div>`;
+      }).join('');
+    return badges ? `<div class="fg-portrait-progress-group" data-pv="ults" style="--portrait-scale:${scale}">${badges}</div>` : '';
+  }
   function gameCompact(s) {
-    const early = window.MatchPhase?.of(s.live?.seconds).laning,
-      row = (name, value, cls = '') => `<div class="fg-row ${cls}"><b>${esc(name)}</b><span>${esc(value)}</span></div>`,
-      camps =
-        early && shown(s, 'camps')
-          ? `<div class="fg-camps" data-pv="camps">${row(L('아군 소형 정글 캠프', 'Our small camps'), jungleSide(s, true)?.text || L('미확인', 'Unseen'), 'ally')}${row(L('적군 소형 정글 캠프', 'Enemy small camps'), jungleSide(s, false)?.text || L('미확인', 'Unseen'), 'enemy')}</div>`
-          : '',
-      lane = s.intel?.lane,
-      souls = soulsMap(s),
-      ids = [
-        ...(Number.isInteger(lane?.partner) ? [[lane.partner, 'ally']] : []),
-        ...(lane?.opponents || []).map(id => [id, 'enemy'])
-      ],
-      ultsOn = ultShown(
-        'lane',
-        [s.live?.local?.heroId, ...ids.map(([id]) => id)].filter(Number.isInteger),
-        id => souls.get(id),
-        s.live?.seconds
-      ),
-      // My partner and lane opponents, written like the label beside my own souls: until the ultimate,
-      // souls (and troopers) to the next level and whether that level brings it; after it just
-      // "궁 해금" (until every hero has it, ultShown), no level-up amount.
-      // A duo splits each trooper's souls: my partner shares with me, the opponents with each other.
-      sharing = side => (side === 'ally' ? 2 : Math.max(1, lane?.opponents?.length || 1)),
-      ults =
-        early && shown(s, 'ults')
-          ? ids
-              .map(([id, side]) => {
-                const have = souls.get(id),
-                  p = window.SoulLevels?.progress(have);
-                if (!p) return '';
-                if (p.ult.unlocked) return ultsOn ? row(heroName(id), L('궁 해금', 'Ult ready'), side) : '';
-                const n = window.SoulLevels.next(have),
-                  t = n && window.SoulLevels.troopers(have, s.live?.seconds, n.need, sharing(side));
-                if (!n) return '';
-                const text = L(
-                  `레벨업까지 ${n.need.toLocaleString('en-US')}${t ? ` (${t}트루퍼)` : ''}`,
-                  `${n.need.toLocaleString('en-US')} to level up${t ? ` (${I18N.count(t, '트루퍼', 'trooper')})` : ''}`
-                );
-                // The ultimate in small yellow type under the amount, on every row it applies to.
-                return n.ult
-                  ? `<div class="fg-row ${side} ult-next"><b>${esc(heroName(id))}</b><span>${esc(text)}<small>${L('다음 레벨업 궁극기', 'Ultimate next level')}</small></span></div>`
-                  : row(heroName(id), text, side);
-              })
-              .join('')
-          : '',
+    if (s.live?.preMatch) return '';
+    // Use the same held clock as the spawn row: an OCR gap must not switch the
+    // whole panel between laning/post layouts and replace its timer DOM.
+    const seconds = Number.isFinite(s.jungle?.seconds) ? s.jungle.seconds : s.live?.seconds,
+      early = window.MatchPhase?.of(seconds).laning,
       farming = farmingBox(s),
-      soulsTag = soulsBox(s),
+      soulsTag = compactBonus(s, ''),
+      timers = upcomingSpawns(s),
       draft = shown(s, 'brawl') ? draftCards(s) : '',
       // The draft screen has its own title at the top left: the brawl panel steps aside meanwhile.
       brawl = shown(s, 'brawl') && !draft ? brawlBox(s) : '';
-    return `<div class="figma-game ${early ? 'laning' : 'post'}"><aside class="fg-summary" data-figma="${early ? '42:159' : '64:172'}">${brawl}${camps}${ults ? `<div class="fg-ults" data-pv="ults">${ults}</div>` : ''}${shown(s, 'pregame') ? `<div class="fg-teams" data-pv="pregame">${compactTeams(s)}</div>` : ''}</aside><div class="fg-spawn-stack">${shown(s, 'spawns') ? `<section class="fg-spawn-panel" data-figma="41:4">${spawnBands(s)}</section>` : ''}${soulsTag ? `<section class="fg-souls-box">${soulsTag}</section>` : ''}</div>${farming}${draft}</div>`;
+    return `<div class="figma-game ${early ? 'laning' : 'post'}${s.brawl?.on ? ' brawl' : ''}"><aside class="fg-summary" data-figma="${early ? '42:159' : '64:172'}">${brawl}</aside>${soulsTag}${timers}${soulUnitValues(s)}${farming}${draft}${portraitProgress(s)}</div>`;
   }
   function brief(s) {
     const rows = [],
@@ -1928,7 +2143,8 @@
         ? tipRow(
             tipFor(s.live?.local?.heroId, {
               phase: window.MatchPhase?.of(secs).key || 'unknown',
-              max: 90
+              max: 90,
+              state: s
             }),
             'br-tip'
           ).replace('<p ', '<p data-pv="tip" ')
@@ -1937,28 +2153,13 @@
       if (shown(s, 'pregame')) pregameRows(s, (name, value, cls) => row(name, value, cls, 'pregame'));
       return rows.join('') + tip;
     }
-    // Until 10:00, first the camps: the small and medium ones by my lane once it is known, else our
-    // half's and the enemy half's small ones.
+    // Same lane/team scope as the game panel; never invent a camp on the missing side.
     if (window.MatchPhase?.of(secs).laning && shown(s, 'camps')) {
-      const near = laneCamps(s);
-      if (near?.length)
-        for (const n of near) {
-          const st = campState(n.camp);
-          row(
-            `${SIDE_KO[n.side]} ${n.camp.kind === 'medium' ? L('중형', 'medium') : L('소형', 'small')}`,
-            st.text,
-            `big ${n.side} ${st.cls}`,
-            'camps'
-          );
-        }
-      else
-        for (const [label, ours] of [
-          [L('우리 소형', 'Our small'), true],
-          [L('상대 소형', 'Their small'), false]
-        ]) {
-          const j = jungleSide(s, ours);
-          if (j) row(label, j.text, `big ${ours ? 'ours' : 'theirs'} ${j.cls}`, 'camps');
-        }
+      const scope = smallCampScope(s);
+      for (const [side, camps] of Object.entries(scope?.groups || {})) if (camps.length) {
+        const st = smallCampStatus(camps, s.live?.stale);
+        row(smallCampName(side), st.text, `big ${side} ${st.cls}`, 'camps');
+      }
     }
     // My lane partner's ultimate and each lane opponent's (from the souls under the top-bar portraits),
     // until three minutes after the whole lane, me included, has one.
@@ -1985,32 +2186,6 @@
       row(L('영혼 단지', 'Soul Urn'), urnText(o.urn), '', obj);
     } else
       for (const k of [L('보스', 'Boss'), L('균열', 'Rift'), L('영혼 단지', 'Soul Urn')]) row(k, '—', 'quiet', obj);
-    const route = s.jungle?.route;
-    if (route?.stops?.length && shown(s, 'route')) {
-      const first = route.stops[0],
-        camp = s.jungle.camps.find(c => c.id === first.id),
-        kind = L(
-          { weak: '소형', medium: '중형', strong: '대형', vault: '금고' },
-          { weak: 'Small camp', medium: 'Medium camp', strong: 'Large camp', vault: "Sinner's Sacrifice" }
-        )[first.kind];
-      row(
-        L('추천 캠프', 'Next camp'),
-        L(
-          `${camp?.nameKo || camp?.name || kind || ''} · ${first.walk}초 이동 추정`,
-          `${camp?.name || kind || ''} · ~${first.walk}s walk`
-        ),
-        first.confirmed ? 'hot' : 'quiet',
-        'route'
-      );
-      row(
-        L('동선 근거', 'Route basis'),
-        first.confirmed
-          ? L('생존 확인 · 도착 시 재확인', 'Seen alive · recheck on arrival')
-          : L('생존 미확인 · 도착 시 확인', 'Not seen · check on arrival'),
-        'sub quiet',
-        'route'
-      );
-    }
     return rows.join('') + tip;
   }
   // First spawns on the map (deadlock.wiki Denizens · Crate · Soul Urn, 2026-10). After its first
@@ -2019,6 +2194,7 @@
   const SPAWNS = tr(
     [
       [120, '소형 캠프'],
+      [150, '치유 간식'],
       [180, '상자'],
       [300, '중형 캠프 · 기운의 파편'],
       [480, '대형 캠프 · 영혼 슬롯머신'],
@@ -2026,6 +2202,7 @@
     ],
     [
       [120, 'Small camps'],
+      [150, 'Healing Snack'],
       [180, 'Crates'],
       [300, 'Medium camps · Power-up'],
       [480, "Large camps · Sinner's Sacrifice"],
@@ -2033,7 +2210,7 @@
     ]
   );
   function spawnTable(secs) {
-    const next = SPAWNS.filter(([t]) => t > secs).slice(0, 2);
+    const next = SPAWNS.filter(([t]) => t !== 150 && t !== 180 && t > secs).slice(0, 1);
     return `<div class="br-spawns" data-pv="spawns"><small>${L('다음 생성', 'Next spawns')}</small>${next
       .map(
         ([t, what], i) =>
@@ -2041,65 +2218,33 @@
       )
       .join('')}</div>`;
   }
-  // One side of the jungle (our half of the minimap is the bottom one, where our base is).
-  // One side's small camps (our half of the minimap is the bottom one, where our base is): before
-  // they spawn the first-spawn countdown; then one that just came back, else the next respawn; with
-  // none down, that they are up (85 s respawn once taken).
-  // One camp, the way the folded list says it: first spawn, just back, respawn, or (not seen cleared) up.
-  function campState(c) {
-    if (c.state === 'first')
-      return { text: `${L('첫 생성', 'First spawn')} ${clock(c.remaining)}`, cls: c.remaining <= 15 ? 'hot' : '' };
-    if (c.respawnedAgo !== null && c.respawnedAgo !== undefined && c.respawnedAgo <= 20)
-      return { text: c.observation === 'present' ? L('생존', 'Alive') : L('생성 확인 필요', 'Check spawn'), cls: 'hot' };
-    if (c.state === 'respawn' && c.remaining !== null)
-      return { text: `${L('재생성', 'Respawn')} ${campClockText(c)}`, cls: c.remaining <= 15 ? 'hot' : '' };
-    // Alive only while the minimap shows its icon: a clear the tracker missed must not read as 생존.
-    // Before 5:00 the minimap shows no camps at all, so then it stays 미확인 (jungle.cjs MAP_ICONS_FROM).
-    if (c.observation === 'absent')
-      return { text: c.detection?.label || L('처치 미확정', 'Clear unconfirmed'), cls: 'quiet' };
-    return c.observation === 'present'
-      ? { text: L('생존', 'Alive'), cls: 'quiet' }
-      : { text: c.detection?.label || L('미확인', 'Unseen'), cls: 'quiet' };
+  const smallCampScope = s => window.JungleScope?.smallCamps(s, window.MAP_POINTS, window.LaneRoute);
+  const smallCampName = side => ({
+    ours: L('우리 소형 정글', 'Our small camps'),
+    theirs: L('상대 소형 정글', 'Enemy small camps'),
+    mid: L('공용 소형 정글', 'Shared small camps')
+  })[side];
+  function smallCampStatus(camps, stale) {
+    const st = window.JungleScope.status(camps, stale), parts = [];
+    if (st.alive) parts.push(L(`생존 ${st.alive}/${st.total}`, `Alive ${st.alive}/${st.total}`));
+    if (st.first.length) parts.push(L(`첫 생성 ${campClockText(st.first[0])}`, `First spawn ${campClockText(st.first[0])}`));
+    if (st.due.length) parts.push(L(`재생성 ${campClockText(st.due[0])}${st.due.length>1?` 외 ${st.due.length-1}`:''}`, `Respawn ${campClockText(st.due[0])}${st.due.length>1?` +${st.due.length-1}`:''}`));
+    if (st.check) parts.push(L(`생성 확인 필요 ${st.check}`, `Check spawn ${st.check}`));
+    if (st.absent) parts.push(L(`처치 미확정 ${st.absent}`, `Clear unconfirmed ${st.absent}`));
+    if (st.unknown) parts.push(L(`미확인 ${st.unknown}/${st.total}`, `Unseen ${st.unknown}/${st.total}`));
+    return { text: parts.join(' · ') || L('미확인', 'Unseen'), cls: [...st.first,...st.due].some(c=>window.JungleScope.upperTime(c)<=15)?'hot':'' };
   }
-  const SIDE_KO = tr(
-    { ours: '우리 쪽', theirs: '상대 쪽', mid: '전선 옆' },
-    { ours: 'Our side', theirs: 'Their side', mid: 'By lane' }
-  );
-  // The small camps within reach of where my lane's waves meet (lane-route.js: the same point and
-  // reach as the route after the wave), and the nearest medium one by the lane itself; nearest first,
-  // each on our side, theirs or by the lane.
-  function laneCamps(s) {
-    const j = s.jungle,
-      lane = s.intel?.lane?.lane,
-      P = window.MAP_POINTS,
-      R = window.LaneRoute;
-    if (!j?.camps?.length || !Number.isFinite(j.seconds) || !lane || !P?.guardians || !R) return null;
-    const team = j.rotation === 180 ? 1 : 0,
-      band = lane.band || R.COLOR_BAND[team]?.[lane.color];
-    if (!band) return null;
-    const id = R.LANES[team][band],
-      [ox, oy] = P.guardians[team][id],
-      [ex, ey] = P.guardians[1 - team][id],
-      start = { x: ox + (ex - ox) * 0.55, y: oy + (ey - oy) * 0.55 },
-      midY = (oy + ey) / 2;
-    return (
-      j.camps
-        .filter(c => ['weak', 'medium'].includes(c.kind) && Number.isFinite(c.x) && Number.isFinite(c.y))
-        .map(c => ({ camp: c, d: Math.hypot(c.x - start.x, c.y - start.y) }))
-        .filter(x => x.d <= R.REACH)
-        .sort((a, b) => a.d - b.d)
-        .map(({ camp, d }) => {
-          // Team 0's base is at the bottom of the map data (larger y), team 1's at the top.
-          const off = (camp.y - midY) * (team === 0 ? 1 : -1);
-          return { camp, side: off >= 0.015 ? 'ours' : off <= -0.015 ? 'theirs' : 'mid' };
-        })
-        // Every small camp in reach; of the medium ones only the nearest by the lane itself.
-        .filter(
-          (x, i, all) =>
-            x.camp.kind === 'weak' ||
-            (x.side === 'mid' && all.findIndex(y => y.camp.kind === 'medium' && y.side === 'mid') === i)
-        )
-    );
+  function smallCampPanel(s, row) {
+    const scope = smallCampScope(s);
+    const color = {yellow:L('노랑','Yellow'),blue:L('파랑','Blue'),green:L('초록','Green')}[scope?.color];
+    const band = {left:L('왼쪽','Left'),mid:L('중앙','Mid'),right:L('오른쪽','Right')}[scope?.band];
+    const heading = scope?.known ? L(`내 라인 · ${color || band}`, `My lane · ${color || band}`) : L('전체 지도 · 라인 미확인', 'Whole map · lane unknown');
+    const rows = Object.entries(scope?.groups || {}).filter(([,c])=>c.length).map(([side,c])=>{
+      const st=smallCampStatus(c,s.live?.stale);
+      let html = row(smallCampName(side),st.text,`${side==='ours'?'ally':side==='theirs'?'enemy':'shared'} ${st.cls}`);
+      return html;
+    }).join('');
+    return `<div class="fg-camps" data-pv="camps"><h4>${esc(heading)}</h4>${rows || `<p class="fg-camp-empty">${scope?.known?L('이 라인 근처에 소형 정글 없음','No small camps near this lane'):L('캠프 정보 대기','Waiting for camp data')}</p>`}</div>`;
   }
   // Team against team: what each composition is (comp.js) and how our heroes have done against theirs
   // in public matches (hero-counters.js, last 30 days): the mean, over every pair, of our hero's win
@@ -2119,47 +2264,6 @@
         }
       }
     return { us: a.us.style, them: a.them.style, edge: n ? sum / n : null, pairs: n, tips: a.strategy.slice(0, 2) };
-  }
-  function jungleSide(s, ours) {
-    const j = s.jungle;
-    if (!j?.camps?.length || !Number.isFinite(j.seconds)) return null;
-    const t = j.mapTransform,
-      yOf = c => (t ? t.ty + t.scale * (t.rotation ? 1 - c.y : c.y) : j.rotation === 180 ? 1 - c.y : c.y),
-      mid = t ? t.ty + t.scale * 0.5 : 0.5,
-      side = j.camps.filter(c => c.kind === 'weak' && yOf(c) > mid === ours);
-    if (!side.length) return null;
-    const first = side.find(c => c.state === 'first');
-    if (first)
-      return { text: `${L('첫 생성', 'First spawn')} ${clock(first.remaining)}`, cls: first.remaining <= 15 ? 'hot' : '' };
-    const back = side.filter(c => c.respawnedAgo !== null && c.respawnedAgo !== undefined && c.respawnedAgo <= 20);
-    if (back.length)
-      return {
-        text: L(
-          `생성 확인 필요${back.length > 1 ? ` ${back.length}곳` : ''}`,
-          `Check spawn${back.length > 1 ? ` (${back.length})` : ''}`
-        ),
-        cls: 'hot'
-      };
-    const due = side
-      .filter(c => c.state === 'respawn' && c.remaining !== null)
-      .sort((a, b) => a.remaining - b.remaining);
-    if (due.length)
-      return {
-        text: L(
-          `재생성 ${campClockText(due[0])}${due.length > 1 ? ` 외 ${due.length - 1}` : ''}`,
-          `Respawn ${campClockText(due[0])}${due.length > 1 ? ` +${due.length - 1}` : ''}`
-        ),
-        cls: due[0].remaining <= 15 ? 'hot' : ''
-      };
-    const gone = side.filter(c => c.observation === 'absent');
-    if (gone.length)
-      return {
-        text: L(`처치됨${gone.length > 1 ? ` ${gone.length}곳` : ''}`, `Cleared${gone.length > 1 ? ` (${gone.length})` : ''}`),
-        cls: ''
-      };
-    return side.every(c => c.observation === 'present')
-      ? { text: L('생존', 'Alive'), cls: 'quiet' }
-      : { text: L('미확인', 'Unseen'), cls: 'quiet' };
   }
   // Shared clicks for the views above. `view` holds per-page focus/skill selection.
   function handle(b, s, view, rerender) {
@@ -2218,6 +2322,7 @@
     pregame,
     teams,
     teamPrep,
+    powerCard,
     prepLayout,
     hoverCard,
     selectBadges,
@@ -2226,6 +2331,7 @@
     shopList,
     brief,
     gameCompact,
+    observePortraitProgress,
     spawnBands,
     shown,
     handle

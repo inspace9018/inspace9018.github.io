@@ -156,6 +156,21 @@
       .sort((a, b) => b.score - a.score)
       .slice(0, limit);
   }
+  // Discrete duration cohorts, all taken from the same snapshot. Missing values stay missing.
+  function powerCurve(ids, types) {
+    const roster = [...new Set(ids.filter(Number.isInteger))];
+    const byId = new Map(types.map(type => [type.id, type]));
+    const valid = rate => Number.isFinite(rate) && rate >= 0 && rate <= 1;
+    const heroes = roster.map(id => {
+      const type = byId.get(id);
+      const rates = ['short', 'mid', 'long'].map(key => valid(type?.winRate?.[key]) ? type.winRate[key] : null);
+      return { id, rates, samples: type?.samples || [null, null, null] };
+    });
+    const count = heroes.filter(hero => hero.rates.every(Number.isFinite)).length;
+    const total = roster.length ? [0, 1, 2].map(i => heroes.every(h => Number.isFinite(h.rates[i]))
+      ? heroes.reduce((sum, h) => sum + (h.rates[i] - 0.5) * 100, 0) : null) : null;
+    return { heroes, total, count };
+  }
   function analyze(ourIds, theirIds, guides, types = []) {
     const us = team(ourIds, guides, types),
       them = team(theirIds, guides, types);
@@ -166,5 +181,5 @@
       suggestions: ourIds.length < 6 ? suggest(ourIds, theirIds, guides) : []
     };
   }
-  return { TRAITS, traitsOf, team, strategy, suggest, analyze };
+  return { TRAITS, traitsOf, team, strategy, suggest, powerCurve, analyze };
 });

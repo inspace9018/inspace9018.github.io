@@ -1,0 +1,25 @@
+{
+  "rulesReviewed": "2026-11-29",
+  "heroStatsThrough": "2026-10-25",
+  "version": "0.1.22",
+  "bytes": 227654682,
+  "rules": {
+    "weak": {
+      "first": 120,
+      "respawn": 85
+    },
+    "medium": {
+      "first": 300,
+      "respawn": 280
+    },
+    "strong": {
+      "first": 480,
+      "respawn": 320
+    },
+    "vault": {
+      "first": 480,
+      "respawn": 300
+    }
+  },
+  "sourceSHA256": "ad9e4f60de27e66260452bf22894c0ea86ffccd3667bc2dd3de2ae08eeefac1e"
+}

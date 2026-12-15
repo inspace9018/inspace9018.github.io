@@ -181,66 +181,66 @@
   // How each answer item works against the enemy, for the shop strip. HOW_VS overrides it where the
   // same item answers a threat in a different way.
   const HOW_KO = {
-    Healbane: '내 마법 피해를 맞은 적은 회복을 덜 받아 버티지 못합니다.',
-    'Toxic Bullets': '총으로 계속 맞히면 출혈과 치유 감소가 걸립니다.',
-    Decay: '체력이 많을수록 크게 깎여 회복으로 버티는 적을 갉아먹습니다.',
-    'Metal Skin': '적이 총을 몰아쏠 때 켜면 그동안 총탄을 받지 않습니다.',
-    'Bullet Resilience': '총탄 피해를 덜 받고, 체력이 반 아래면 더 단단해집니다.',
-    'Return Fire': '맞을 때마다 쏜 적에게 총탄을 자동으로 돌려줍니다.',
-    'Plated Armor': '날아오는 총탄 일부를 튕겨 내 적중 효과까지 막습니다.',
-    'Spirit Resilience': '능력 피해를 덜 받아 연계 한 번에 쓰러지지 않습니다.',
-    'Spirit Shielding': '능력을 몰아 맞으면 방벽이 생겨 폭딜을 한 번 받아 냅니다.',
-    Witchmail: '능력에 크게 맞을수록 내 능력이 빨리 돌아와 바로 받아칩니다.',
-    Counterspell: '적 능력 하나를 막습니다. 궁극기나 제어기에 맞춰 켜세요.',
-    'Debuff Reducer': '기절·침묵·둔화가 짧게 끝나 묶인 채 죽는 일이 줄어듭니다.',
-    'Dispel Magic': '걸린 약화를 풀고 회복해 제어에서 빠져나옵니다.',
-    Unstoppable: '켜 두는 동안 기절·침묵·이동 불가에 걸리지 않습니다. 맞기 전에 켜세요.',
-    Knockdown: '잠시 뒤 기절이 걸려 파고든 적을 그 자리에 세웁니다.',
-    'Slowing Hex': '느려지고 이동기가 막혀 붙거나 도망가는 적을 놓치지 않습니다.',
-    'Silence Wave': '맞은 적이 잠시 능력을 못 써 진입기와 궁극기가 끊깁니다.',
-    'Armor Piercer': '일부 총탄이 총탄 저항을 무시해 방어를 산 적도 뚫습니다.',
-    'Spirit Burn': '능력을 몰아 넣으면 폭발과 화상이 붙어 총에 강한 적을 녹입니다.',
-    'Escalating Exposure': '능력을 맞힐수록 그 적이 받는 마법 피해가 커집니다.',
-    'Spirit Shredder': '총으로 맞힌 적의 마법 저항을 깎아 능력 피해가 들어갑니다.',
-    'Crippling Headshot': '헤드샷을 맞히면 적의 저항과 회복이 함께 줄어듭니다.'
+    Healbane: "회복할 적에게 마법 피해를 넣어 치유 감소 적용.",
+    'Toxic Bullets': "같은 적을 계속 사격해 출혈·치유 감소 적용.",
+    Decay: "회복을 막을 적에게 사용해 치유 감소 적용.",
+    'Metal Skin': "집중 사격을 받는 순간 사용해 총탄 피해 차단.",
+    'Bullet Resilience': "보유 시 총탄 피해 감소 · 체력 절반 아래에서 추가 보호.",
+    'Return Fire': '공격받으면 해당 적에게 총탄 자동 반격.',
+    'Plated Armor': '보유 시 일부 총탄 피해·적중 효과 차단.',
+    'Spirit Resilience': "보유 시 마법 피해 감소.",
+    'Spirit Shielding': '큰 마법 피해를 받으면 방벽으로 흡수.',
+    Witchmail: '큰 마법 피해를 받으면 능력 재사용 대기시간 감소.',
+    Counterspell: '다음 패리로 적 능력·아이템 피해와 효과 차단.',
+    'Debuff Reducer': "보유 시 상태 이상 지속 시간 감소.",
+    'Dispel Magic': "해제 가능한 약화가 걸렸을 때 사용.",
+    Unstoppable: "제어기에 맞기 전에 사용해 기절·침묵 방지.",
+    Knockdown: "진입한 적에게 사용 → 지연 후 기절.",
+    'Slowing Hex': "도주·진입할 적에게 사용해 이동기 봉쇄.",
+    'Silence Wave': "능력을 쓰려는 적에게 맞혀 침묵.",
+    'Armor Piercer': '총탄 저항이 높은 적을 사격해 방어 관통.',
+    'Spirit Burn': '마법 피해를 집중해 폭발·화상·치유 감소 적용.',
+    'Escalating Exposure': '마법 피해를 반복해 해당 적에게 주는 마법 피해 증가.',
+    'Spirit Shredder': "총을 먼저 맞혀 마법 저항을 깎은 뒤 능력 연계.",
+    'Crippling Headshot': "헤드샷을 맞혀 적 저항·회복 감소."
   };
   const HOW_EN = {
-    Healbane: 'Enemies hit by your Spirit damage get less healing and stop holding out.',
-    'Toxic Bullets': 'Keep shooting to apply bleed and anti-heal.',
-    Decay: 'Drains more from high-health targets, wearing down enemies who heal.',
-    'Metal Skin': 'Turn it on when they focus you with guns to take no bullet damage.',
-    'Bullet Resilience': 'Take less bullet damage, more so below half health.',
-    'Return Fire': 'Automatically fires bullets back at whoever shoots you.',
-    'Plated Armor': 'Blocks some incoming bullets, on-hit effects included.',
-    'Spirit Resilience': 'Take less ability damage so one combo does not kill you.',
-    'Spirit Shielding': 'An ability burst gives you a barrier that soaks one burst.',
-    Witchmail: 'The harder abilities hit you, the faster yours come back to hit back.',
-    Counterspell: 'Blocks one enemy ability. Time it for an ultimate or CC.',
-    'Debuff Reducer': 'Stuns, silences and slows end sooner, so you die locked down less.',
-    'Dispel Magic': 'Clears debuffs and heals so you get out of CC.',
-    Unstoppable: 'Immune to stun, silence and root while active. Turn it on before you get hit.',
-    Knockdown: 'Stuns after a short delay, stopping a diver in place.',
-    'Slowing Hex': 'Slows and blocks movement abilities so divers and runners cannot get away.',
-    'Silence Wave': 'Hit enemies briefly cannot use abilities, cutting off engages and ultimates.',
-    'Armor Piercer': 'Some bullets ignore bullet resist and get through defense items.',
-    'Spirit Burn': 'Ability bursts add an explosion and burn that melt gun-tanky enemies.',
-    'Escalating Exposure': 'The more abilities you land, the more Spirit damage that enemy takes.',
-    'Spirit Shredder': 'Shooting an enemy lowers their Spirit resist so abilities land harder.',
-    'Crippling Headshot': 'Headshots cut the enemy resists and healing together.'
+    Healbane: "Deal Spirit damage to the healing enemy to apply anti-heal.",
+    'Toxic Bullets': "Keep shooting the same enemy to apply bleed and anti-heal.",
+    Decay: "Use on the healing enemy to apply anti-heal.",
+    'Metal Skin': "Activate when focused by guns to block bullet damage.",
+    'Bullet Resilience': "Passive bullet protection, stronger below half health.",
+    'Return Fire': 'Taking damage automatically fires a bullet at the attacker.',
+    'Plated Armor': 'Passively blocks some bullet damage and on-hit effects.',
+    'Spirit Resilience': "Passively reduces Spirit damage.",
+    'Spirit Shielding': 'Heavy Spirit damage triggers a protective barrier.',
+    Witchmail: 'Heavy Spirit hits reduce an ability cooldown.',
+    Counterspell: 'Your next parry blocks enemy ability and item damage and effects.',
+    'Debuff Reducer': "Passively shortens debuff duration.",
+    'Dispel Magic': "Use after a removable debuff lands.",
+    Unstoppable: "Activate before CC hits to prevent stuns and silence.",
+    Knockdown: "Use on the diver; stuns after a delay.",
+    'Slowing Hex': "Use on an escaping or diving enemy to lock movement abilities.",
+    'Silence Wave': "Hit enemies before their cast to silence them.",
+    'Armor Piercer': 'Shoot high-resist enemies to pierce their bullet defense.',
+    'Spirit Burn': 'Concentrate Spirit damage to trigger an explosion, burn and anti-heal.',
+    'Escalating Exposure': 'Repeat Spirit hits to increase your Spirit damage to that enemy.',
+    'Spirit Shredder': "Shoot first to lower Spirit resist, then follow with abilities.",
+    'Crippling Headshot': "Land a headshot to reduce enemy resists and healing."
   };
   const HOW_VS_KO = {
     immune: {
       'Silence Wave': '면역이 끝난 직후 맞혀 다시 버티기 전에 능력을 막으세요.',
       Knockdown: '면역이 끝난 걸 보고 걸어야 기절이 들어갑니다.'
     },
-    spiritDefense: { 'Toxic Bullets': '총탄 출혈이라 마법 저항과 상관없이 체력을 깎습니다.' }
+    spiritDefense: { 'Toxic Bullets': '사격을 누적해 출혈·치유 감소 적용. 출혈은 마법 피해입니다.' }
   };
   const HOW_VS_EN = {
     immune: {
       'Silence Wave': 'Land it right as immunity ends, before they can hold out again.',
       Knockdown: 'Cast it after immunity ends or the stun will not land.'
     },
-    spiritDefense: { 'Toxic Bullets': 'Bullet bleed drains health whatever their Spirit resist.' }
+    spiritDefense: { 'Toxic Bullets': 'Keep shooting to apply bleed and anti-heal. Bleed is Spirit damage.' }
   };
   // Read in the display language (HOW.Healbane, HOW_VS.immune.Knockdown).
   const HOW = localized(HOW_KO, HOW_EN),

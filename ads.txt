@@ -2,7 +2,7 @@
 # Empowering advertisers and publishers through a new generation of
 # advertising technology. Contact us at demand@rev.iq
 
-# Last Updated: December 21, 2026
+# Last Updated: December 22, 2026
 
 ownerdomain=obeloworks.com
 managerdomain=rev.iq

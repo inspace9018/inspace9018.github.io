@@ -1144,6 +1144,51 @@
         "Yamato: Shadow Tranformation - Fixed issues casting your other abilities as the transformation ends": "야마토: 그림자 변형 — 변신이 끝나는 시점에 다른 능력을 시전할 때 발생하던 문제를 수정했습니다.",
         "Yamato: Shadow Transformation - Fixed being able to waste stamina and an air dash while transforming": "야마토: 그림자 변형 — 변신 도중 스태미나와 공중 대시를 낭비할 수 있던 문제를 수정했습니다."
       }
+    },
+    "1852363463753014": {
+      "title": "연말을 맞아 브로커가 돌아왔습니다",
+      "en": "The Broker Arrives for the Holidays...",
+      "lines": {
+        "THE BROKER ARRIVES": "브로커의 연말 한정 제안",
+        "At long last The Broker has returned to NYC, just in time for some last-minute shopping. This time, he's bringing 67 new festive items to shake things up for a few days. These new items won't cost you any souls, but as usual, The Broker's deals always come with a catch.": "마지막 선물을 고를 때쯤, 브로커가 드디어 뉴욕에 돌아왔습니다. 며칠 동안 전장을 뒤흔들 연말 한정 아이템 67종을 들고 왔죠. 영혼은 한 푼도 들지 않지만, 늘 그렇듯 브로커의 거래에는 함정이 있습니다.",
+        "During Standard and Ranked games, The Broker's booth will open at 7 minutes, offering players a selection of one of three Tier 1 items. As the game progresses he will refresh his stock again, offering Tier 2 items at 14 minutes, Tier 3 at 21 minutes, and finally Tier 4 at 28 minutes. In Brawl, The Broker will have an additional item to offer you in each round. These gifts from The Broker will slot into four separate Broker-specific item slots. During this period players will temporarily have one more active item slot available.": "일반전과 랭크전에서는 경기 시작 7분 후 브로커가 가판대를 엽니다. 티어 1 아이템 세 가지 중 하나를 고르세요. 14분에는 티어 2, 21분에는 티어 3, 28분에는 티어 4 아이템으로 상품이 바뀝니다. 길거리 난투에서는 매 라운드 아이템을 하나 더 제안합니다. 브로커의 선물은 전용 슬롯 네 칸에 장착됩니다. 이벤트 기간에는 활성 아이템 슬롯도 한 칸 늘어납니다.",
+        "While law enforcement will likely catch wind and shut him down around Christmas time, it is possible he’ll return for a weekend encore this holiday season if the demand for his product remains high with the locals.": "크리스마스 무렵이면 경찰이 눈치채고 가판대를 철거할 것 같습니다. 그래도 뉴욕 시민들이 계속 브로커의 물건을 찾는다면 연휴 중 주말에 한 번 더 찾아올지도 모릅니다.",
+        "DEADLOCK HOLIDAY MUSIC NOW AVAILABLE FOR STREAMING In case you missed it, we wanted to give you all something to listen to while exchanging gifts this year. The Deadlock holiday music is now available on streaming services: https://deadlock.lnk.to/holiday  We hope you enjoy, and continue having a great holiday season!": "데드락 연말 음악을 스트리밍으로도 들을 수 있습니다. 올해 선물을 주고받을 때 함께 들을 수 있도록 준비했어요. 남은 연말도 즐겁게 보내세요!  https://deadlock.lnk.to/holiday"
+      }
+    },
+    "1852363463743392": {
+      "title": "길거리 난투 핫픽스",
+      "en": "Street Brawl Hotfix - 12-19-2026",
+      "lines": {
+        "Street Brawl Hotfix:": "아래 변경 사항은 길거리 난투에만 적용됩니다.",
+        "Seraphim Wings: No longer grants damage reduction while in the air": "세라핌의 날개: 공중에 있을 때 받는 피해를 줄여 주던 효과가 사라졌습니다.",
+        "Celestial Blessing: Cooldown increased from 30s to 40s": "천상의 축복: 쿨다운이 30초에서 40초로 늘었습니다.",
+        "Celestial Blessing: Enhanced cooldown reduction reduced from -20s to -10s": "천상의 축복: 강화 시 쿨다운 단축량이 20초에서 10초로 줄었습니다.",
+        "Haunting Shot: Cooldown increased from 2.5s to 3s": "섬뜩한 사격: 쿨다운이 2.5초에서 3초로 늘었습니다.",
+        "Shadow Strike: Fixed spirit resist reduction not applying at all": "암습: 마법 저항 감소 효과가 전혀 적용되지 않던 문제를 수정했습니다.",
+        "Shadow Strike: Now applies on melee abilities": "암습: 이제 근거리 공격 능력에도 적용됩니다.",
+        "Shadow Strike: Now always empowers the next melee attack to deal the bonus, rather than only within the invisibility period": "암습: 이제 투명 상태가 풀린 뒤에도 다음 근거리 공격에 추가 피해가 적용됩니다.",
+        "Electric Slippers: Can now slide uphill": "전기 슬리퍼: 이제 오르막에서도 활주할 수 있습니다.",
+        "Cursed Relic: Enhanced changed from +0.25s duration and -40s cooldown to +0.75s duration and -20s cooldown": "저주받은 유물: 강화 효과가 ‘지속 시간 +0.25초, 쿨다운 -40초’에서 ‘지속 시간 +0.75초, 쿨다운 -20초’로 바뀌었습니다.",
+        "Rescue Beam: Enhanced changed from -45s cooldown and +15% healing to +30% max health healing": "구호 광선: 강화 효과가 ‘쿨다운 -45초, 치유량 +15%’에서 ‘최대 체력의 30%만큼 추가 치유’로 바뀌었습니다.",
+        "Disarming Hex: Enhanced changed from -8s cooldown and -7% bullet resist to -15% bullet resist and +2s duration": "무장 해제 주술: 강화 효과가 ‘쿨다운 -8초, 총탄 저항 -7%’에서 ‘총탄 저항 -15%, 지속 시간 +2초’로 바뀌었습니다.",
+        "Echo Shard: Enhanced version also reduces the additional imbued ability cooldown by -50%": "공명의 파편: 강화 시 보강한 능력 때문에 늘어나는 아이템 쿨다운도 50% 줄어듭니다.",
+        "Bebop: Sticky Bomb - Bonus damage on hit increased from 1% to 1.3%": "비밥: 점착 폭탄 - 적중 시 얻는 추가 피해가 1%에서 1.3%로 늘었습니다.",
+        "Bebop: Sticky Bomb - Bonus damage on kill increased from 2.5% to 3.25%": "비밥: 점착 폭탄 - 처치 시 얻는 추가 피해가 2.5%에서 3.25%로 늘었습니다.",
+        "Doorman: Doorway - Cooldown reduced from 45s to 30s": "도어맨: 문 연결 - 쿨다운이 45초에서 30초로 줄었습니다.",
+        "Graves: Borrowed Decree - Ghoul health reduced from 180 (+8 per boon) to 135 (+6 per boon)": "그레이브즈: 빌려온 칙령 - 구울의 체력이 180(은총마다 +8)에서 135(은총마다 +6)로 줄었습니다.",
+        "Graves: Borrowed Decree - Cooldown increased from 140s to 200s": "그레이브즈: 빌려온 칙령 - 쿨다운이 140초에서 200초로 늘었습니다.",
+        "McGinnis: Mini Turret - Lifetime reduced from 35s to 20s": "맥기니스: 미니 포탑 - 포탑의 지속 시간이 35초에서 20초로 줄었습니다.",
+        "Mina: Rake - Heal per kill increased from 25 to 50": "미나: 갈퀴 - 처치당 치유량이 25에서 50으로 늘었습니다.",
+        "Mina: Nox Nostra - Starting bat count increased from 75 to 100": "미나: 녹스 노스트라 - 처음 소환하는 박쥐 수가 75마리에서 100마리로 늘었습니다.",
+        "Paige: Bookwyrm - Radius reduced from 4m to 3m": "페이지: 책 속의 용 - 반경이 4m에서 3m로 줄었습니다.",
+        "Paige: Bookwyrm - Burn duration reduced from 3s to 1.5s": "페이지: 책 속의 용 - 화상 지속 시간이 3초에서 1.5초로 줄었습니다.",
+        "Rat King: Rat Swarm - Duration reduced from 6s to 4s": "랫 킹: 쥐 떼 - 지속 시간이 6초에서 4초로 줄었습니다.",
+        "Rat King: Rule, Ratannia! - Cooldown increased from 180s to 200s": "랫 킹: 지배하라, 랫타니아여! - 쿨다운이 180초에서 200초로 늘었습니다.",
+        "Rat King: Rule, Ratannia! - Duration reduced from 9s to 7s": "랫 킹: 지배하라, 랫타니아여! - 지속 시간이 9초에서 7초로 줄었습니다.",
+        "Solomon: Setup Bishop - Move cooldown increased from 3s to 5s": "솔로몬: 비숍 배치 - 비숍 이동 쿨다운이 3초에서 5초로 늘었습니다.",
+        "Solomon: Setup Bishop - Tile steps reduced from 2 to 1": "솔로몬: 비숍 배치 - 비숍을 중심으로 활성화되는 대각선 범위가 2칸에서 1칸으로 줄었습니다."
+      }
     }
   },
   "_comment": "패치노트 번역 피드. notes.<Steam gid>.lines에 \"영어 원문 줄\": \"한국어\"를 채우면 앱의 자동 번역 대신 씁니다. 빈 칸은 무시합니다. 용어는 Lookout patch-terms.json(한국어 클라이언트 표기)을 따르세요."

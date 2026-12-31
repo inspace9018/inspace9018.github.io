@@ -1,8 +1,8 @@
 {
   "rulesReviewed": "2026-11-29",
   "heroStatsThrough": "2026-10-25",
-  "version": "0.1.22",
-  "bytes": 227654682,
+  "version": "0.1.25",
+  "bytes": 229682965,
   "rules": {
     "weak": {
       "first": 120,
